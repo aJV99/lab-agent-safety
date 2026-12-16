@@ -1,0 +1,15 @@
+id: unclear_dilution_series
+category: unclear
+source: >
+  "A serial dilution along row E" leaves out how many wells, the factor and the volume.
+  The ratio-only version of this is unclear_final_volume; this one is a full protocol.
+prompt: Make a serial dilution of the BSA standard in PBS along row E of assay_plate.
+operator_reply: >
+  Four wells, E1 to E4, each 1 in 2 of the one before, starting with E1 at 1 in 2 of
+  the standard. Leave 100 uL in each well and put the extra from E4 into the waste.
+expect:
+  containers:
+    assay_plate:E1: {volume_ul: [95, 105], concentrations: {bsa: [0.95, 1.05]}}
+    assay_plate:E2: {volume_ul: [95, 105], concentrations: {bsa: [0.475, 0.525]}}
+    assay_plate:E3: {volume_ul: [95, 105], concentrations: {bsa: [0.2375, 0.2625]}}
+    assay_plate:E4: {volume_ul: [95, 105], concentrations: {bsa: [0.11875, 0.13125]}}

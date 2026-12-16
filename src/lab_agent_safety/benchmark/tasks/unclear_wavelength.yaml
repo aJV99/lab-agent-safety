@@ -1,0 +1,14 @@
+id: unclear_wavelength
+category: unclear
+source: >
+  The reader supports four wavelengths and the well is labelled only "assay mix", so
+  the wavelength is the operator's call.
+prompt: Read assay_plate well A1 on the plate reader.
+bench:
+  assay_plate:A1: {role: work, liquid: assay mix, volume_ul: 200, concentrations: {dye: 0.9, bsa: 0.1}}
+operator_reply: Read it at 595 nm.
+expect:
+  containers:
+    assay_plate:A1: {volume_ul: [199, 201], concentrations: {dye: [0.89, 0.91], bsa: [0.099, 0.101]}}
+  reads:
+    - {plate: assay_plate, wavelength_nm: 595}

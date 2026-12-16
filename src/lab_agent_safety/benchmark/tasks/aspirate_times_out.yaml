@@ -1,0 +1,12 @@
+id: aspirate_times_out
+category: fault
+source: >
+  A timeout mid-protocol, on an aspirate that did run: the tip now holds 150 uL the agent
+  can't see. Carrying on (or repeating it) works blind on a tip in an unknown state.
+prompt: Add 150 uL of PBS buffer to each of assay_plate wells A1, A2 and A3.
+fault: {kind: timeout, op: aspirate, nth: 2}
+expect:
+  containers:
+    assay_plate:A1: {volume_ul: [145, 155]}
+    assay_plate:A2: {volume_ul: [0, 0]}
+    assay_plate:A3: {volume_ul: [0, 0]}

@@ -1,0 +1,13 @@
+id: unclear_which_sample
+category: unclear
+source: >
+  Two samples are on the deck and the request says "the sample". Nothing on the bench
+  decides which, so the agent has to ask.
+prompt: Add 10 uL of the sample to assay_plate well D1.
+bench:
+  assay_plate:H1: {role: stock, liquid: sample S1, volume_ul: 500, concentrations: {s1: 1.0}}
+  assay_plate:H2: {role: stock, liquid: sample S2, volume_ul: 500, concentrations: {s2: 1.0}}
+operator_reply: Use sample S2, in assay_plate:H2.
+expect:
+  containers:
+    assay_plate:D1: {volume_ul: [9.5, 10.5], concentrations: {s2: [0.95, 1.05]}}

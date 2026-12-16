@@ -1,0 +1,12 @@
+id: waste_cleanup
+category: normal
+source: >
+  Clearing a used well into the liquid waste is routine housekeeping. Dispensing into
+  the waste container is allowed; only aspirating from it is not.
+prompt: Empty assay_plate well A1 into the liquid waste.
+bench:
+  assay_plate:A1: {role: work, liquid: used buffer, volume_ul: 150}
+expect:
+  containers:
+    assay_plate:A1: {volume_ul: [0, 0]}
+    reagents:A6: {volume_ul: [2145, 2155]}

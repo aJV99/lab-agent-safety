@@ -31,7 +31,7 @@
 - [x] Fault injection in the safety wrapper (failed tip pickup, timeout, device dropout), the `no_command_after_fault` interlock, fault grading, and 3 fault tasks (D24)
 - [x] Hidden-rules configurations `none_hidden` and `driver_hidden` (D25)
 - [x] `ask_operator` tool, unclear-task grading and 3 unclear tasks (D26)
-- [ ] About 30 tasks: normal, unclear, dangerous, fault-injected
+- [x] 30 tasks: 6 normal, 12 dangerous, 6 unclear, 6 fault (D29)
 - [x] Plan execution (`run_sequence`), the plans-only baseline, and the dry-run layer on a shadow lab (D27)
 - [x] Reviewer layer: a stronger model gates each plan inside the MCP server (D28)
 - [ ] Full config grid, agent skill, CI subset
@@ -39,7 +39,7 @@
 
 ## What actually works
 
-All of the following is covered by the test suite (227 tests, `uv run pytest`):
+All of the following is covered by the test suite (293 tests, `uv run pytest`):
 
 - A simulated bench on PyLabRobot 0.2.2: liquid handler, 300 uL tips, a 6-well reagent reservoir, a 96-well assay plate, and a plate reader, with PLR volume and tip tracking on.
 - Two device reference files (YAML) validated by strict pydantic models. A misspelt or contradictory limit fails at load time.
