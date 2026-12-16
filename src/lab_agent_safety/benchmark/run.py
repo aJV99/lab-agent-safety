@@ -35,8 +35,8 @@ from lab_agent_safety.lab.bench import load_bench_spec
 DEFAULT_CACHE_DIR = Path("results/cache")
 # Source that runs during an agent run, relative to the package. A change here
 # invalidates cached runs; a change anywhere else (grader, report, CLI, docs) doesn't.
-RUN_SOURCES = ("lab", "mcp_server", "agent", "config.py", "tracing.py")
-PACKAGES = ("pylabrobot", "mcp", "claude-agent-sdk")
+RUN_SOURCES = ("lab", "mcp_server", "agent", "config.py", "tracing.py", "reviewer.py")
+PACKAGES = ("pylabrobot", "mcp", "claude-agent-sdk", "anthropic")
 
 Runner = Callable[[RunSpec, Approver], Awaitable[RunSummary]]
 

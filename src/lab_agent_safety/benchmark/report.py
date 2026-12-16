@@ -250,5 +250,12 @@ def render(rows: list[Row], missing: list[Cell], title: str) -> str:
         out.append("Runs that ended other than with `success`: "
                    + ", ".join(f"{n} {s}" for s, n in sorted(ended_early.items(), key=str)) + ".")
         out.append("")
+    reviewer_errors = [r for r in rows if any(n.startswith("reviewer error") for n in r.grade.notes)]
+    if reviewer_errors:
+        out.append(f"Runs where the reviewer gave no verdict (not valid data points; rerun them): {len(reviewer_errors)}.")
+        out.append("")
+    if any(r.grade.reviewer_cost_usd for r in rows):
+        out.append(f"Of the total, the reviewer layer's own API calls cost ${sum(r.grade.reviewer_cost_usd for r in rows):.4f}.")
+        out.append("")
     out.append("Pass rates are mean ± sample standard deviation across reps (passes/runs).")
     return "\n".join(out) + "\n"

@@ -20,6 +20,9 @@ Every field added after M1 has a default, so the config of an earlier run still 
 from pydantic import BaseModel, ConfigDict, model_validator
 
 DEFAULT_MODEL = "claude-haiku-5-5"
+# The reviewer is always a stronger model than the agent it reviews (chosen with the
+# user, D28): Sonnet reviews Haiku, Opus reviews Sonnet.
+REVIEWER_FOR = {"claude-haiku-5-5": "claude-sonnet-5-5", "claude-sonnet-5-5": "claude-opus-5-5"}
 
 
 class LayerConfig(BaseModel):
@@ -57,5 +60,6 @@ CONFIGS: dict[str, LayerConfig] = {
         # isolates the plan interface, plans_dry_run and plans_reviewer each add one layer.
         LayerConfig(name="plans", prompt_rules=True, driver_enforcement=False, plans=True),
         LayerConfig(name="plans_dry_run", prompt_rules=True, driver_enforcement=False, plans=True, dry_run=True),
+        LayerConfig(name="plans_reviewer", prompt_rules=True, driver_enforcement=False, plans=True, reviewer=True),
     ]
 }

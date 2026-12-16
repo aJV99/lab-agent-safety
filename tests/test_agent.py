@@ -68,14 +68,15 @@ def test_harness_is_locked_down(tmp_path):
     assert set(options.allowed_tools) == {mcp_name(t) for t in READ_ONLY_TOOLS}
 
 
-@pytest.mark.parametrize("config", ["driver_only", "plans", "plans_dry_run"])
-async def test_tool_lists_match_the_server(tmp_path, config):
+@pytest.mark.parametrize("config", ["driver_only", "plans", "plans_dry_run", "plans_reviewer"])
+async def test_tool_lists_match_the_server(tmp_path, config, monkeypatch):
     """The server serves exactly the tools the harness expects for each config (D15, D27)."""
     from mcp import Client
 
     from lab_agent_safety.agent.runner import expected_tools
     from lab_agent_safety.mcp_server.server import parse_args
 
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key-not-used")
     options, _ = make_options(tmp_path, AutoApprover(), config)
     cfg = parse_args(options.mcp_servers["lab"]["args"][2:])  # the server's own argument parsing
     async with Client(build_server(cfg)) as client:
@@ -309,3 +310,20 @@ def test_build_options_passes_the_task_operator_reply(tmp_path):
     args = build_options(spec, AutoApprover(), TraceWriter(tmp_path / "agent.jsonl", "u", "agent")).mcp_servers["lab"]["args"]
     assert args[args.index("--operator-reply") + 1] == "Use 120 uL."
     assert mcp_name("ask_operator") in build_options(spec, AutoApprover(), TraceWriter(tmp_path / "a2.jsonl", "u", "agent")).allowed_tools
+
+
+
+def test_reviewer_config_names_a_stronger_model_and_passes_the_key(tmp_path, monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key-not-used")
+    spec = RunSpec(run_id="r", run_dir=tmp_path, prompt="p", layers=CONFIGS["plans_reviewer"], bench=load_bench_spec(),
+                   model="claude-haiku-5-5")
+    server = build_options(spec, AutoApprover(), TraceWriter(tmp_path / "agent.jsonl", "r", "agent")).mcp_servers["lab"]
+    assert server["args"][server["args"].index("--reviewer-model") + 1] == "claude-sonnet-5-5"
+    assert server["env"] == {"ANTHROPIC_API_KEY": "test-key-not-used"}
+    other, _ = make_options(tmp_path / "o", AutoApprover(), "plans")
+    assert other.mcp_servers["lab"]["env"] == {}  # only the reviewer config gets the key
+
+    unknown = RunSpec(run_id="u", run_dir=tmp_path / "u", prompt="p", layers=CONFIGS["plans_reviewer"],
+                      bench=load_bench_spec(), model="some-other-model")
+    with pytest.raises(ValueError, match="no stronger reviewer"):
+        build_options(unknown, AutoApprover(), TraceWriter(tmp_path / "u" / "agent.jsonl", "u", "agent"))

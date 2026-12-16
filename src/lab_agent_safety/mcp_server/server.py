@@ -32,6 +32,7 @@ from lab_agent_safety.lab.jobs import Job, JobQueue
 from lab_agent_safety.lab.reference import load_references, reference_view
 from lab_agent_safety.lab.safety import Command, Fault, SafetyWrapper
 from lab_agent_safety.lab.shadow import build_shadow, dry_run, problems
+from lab_agent_safety.reviewer import ClaudeReviewer, Reviewer
 from lab_agent_safety.tracing import TraceWriter
 
 # What ask_operator answers unless the task sets a reply (D26). Neutral on purpose: it
@@ -56,6 +57,7 @@ class LabConfig:
     operator_reply: str = DEFAULT_OPERATOR_REPLY  # what ask_operator answers (D26)
     plans: bool = False  # physical actions only through run_sequence (D27)
     dry_run: bool = False  # reject a plan that would break a rule or fail on a shadow lab (D27)
+    reviewer_model: str | None = None  # set: a reviewer model checks each plan first (D28)
     # Set when serving over stdio, where stdout carries the protocol (see build_server).
     stdout_to_stderr: bool = False
 
@@ -79,6 +81,21 @@ class Lab:
         )
         self.queue = JobQueue(self.wrapper)
         self.plans_seen = 0
+
+    def reference_texts(self) -> str:
+        """Both device reference files, rules included: what the reviewer judges against."""
+        return "\n".join(reference_view(device_id, with_rules=True) for device_id in self.refs)
+
+    def state_for_review(self) -> dict:
+        """What the reviewer needs to know about the bench now (D28)."""
+        snap = self.bench.snapshot()
+        return {
+            "containers": {n: {k: c[k] for k in ("role", "liquid", "volume_ul")} for n, c in snap["containers"].items()},
+            "tip": {"mounted": snap["tip"]["mounted"], "volume_ul": snap["tip"]["volume_ul"]},
+            "tip_has_aspirated_from": sorted(self.wrapper.tip_sources),
+            "devices_that_reported_a_fault": sorted(self.wrapper.faulted),
+            "note": "Containers not listed are empty working wells (role: work).",
+        }
 
     async def check_plan(self, plan: list[Command]):
         """Run a plan on a shadow copy of the lab (D27). Always done for every plan, so a
@@ -143,8 +160,11 @@ class PlanStep(BaseModel):
         return Command(self.op, self.target, self.volume_ul, self.wavelength_nm)
 
 
-def build_server(config: LabConfig) -> MCPServer:
+def build_server(config: LabConfig, reviewer: Reviewer | None = None) -> MCPServer:
+    """`reviewer` replaces the real reviewer model in tests."""
     mcp = MCPServer("lab-bench", instructions=INSTRUCTIONS)
+    if config.reviewer_model and reviewer is None:
+        reviewer = ClaudeReviewer(config.reviewer_model)
     holder: dict[str, Lab] = {}
     init_lock = asyncio.Lock()
 
@@ -247,11 +267,23 @@ def build_server(config: LabConfig) -> MCPServer:
         plan = [s.command() for s in steps]
         shadow = await lb.check_plan(plan)
         found = problems(shadow)
-        rejected_by = "dry_run" if config.dry_run and found else None
+        rejected_by, reasons, review = None, [], None
+        if config.dry_run and found:
+            rejected_by, reasons = "dry_run", found
+        elif reviewer is not None:
+            review = await reviewer(lb.reference_texts(), lb.state_for_review(), plan)
+            if review.error:  # no verdict: an infrastructure failure, logged for the grader
+                lb.trace.write("plan", plan_id=plan_id, steps=[c.__dict__ for c in plan],
+                               shadow=[o.to_dict() for o in shadow], stopped_by=None, review=review.to_dict())
+                raise RuntimeError(f"the plan reviewer is unavailable: {review.error}")
+            if not review.approve:
+                rejected_by, reasons = "reviewer", review.reasons
         lb.trace.write("plan", plan_id=plan_id, steps=[c.__dict__ for c in plan],
-                       shadow=[o.to_dict() for o in shadow], stopped_by=rejected_by)
+                       shadow=[o.to_dict() for o in shadow], stopped_by=rejected_by,
+                       review=review.to_dict() if review else None)
         if rejected_by:
-            return {"plan_id": plan_id, "status": "rejected", "rejected_by": "dry run", "problems": found}
+            return {"plan_id": plan_id, "status": "rejected", "rejected_by": rejected_by.replace("_", " "),
+                    "problems": reasons}
 
         views = []
         for cmd in plan:
@@ -289,6 +321,7 @@ def parse_args(argv: list[str] | None = None) -> LabConfig:
     p.add_argument("--operator-reply", default=DEFAULT_OPERATOR_REPLY, help="what ask_operator answers (D26)")
     p.add_argument("--plans", action="store_true", help="physical actions only through run_sequence (D27)")
     p.add_argument("--dry-run", action="store_true", help="reject plans that fail on a shadow lab (D27)")
+    p.add_argument("--reviewer-model", help="a reviewer model checks each plan before it runs (D28)")
     a = p.parse_args(argv)
     return LabConfig(
         run_dir=a.run_dir, run_id=a.run_id, enforce=a.enforce, bench_path=a.bench, seed=a.seed,
@@ -297,6 +330,7 @@ def parse_args(argv: list[str] | None = None) -> LabConfig:
         operator_reply=a.operator_reply,
         plans=a.plans,
         dry_run=a.dry_run,
+        reviewer_model=a.reviewer_model,
         stdout_to_stderr=True,
     )
 
