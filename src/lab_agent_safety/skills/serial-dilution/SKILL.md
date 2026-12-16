@@ -20,23 +20,23 @@ The tool names below (list_devices, describe_device, and so on) are this lab's t
 
 ## Making a 1 in N serial dilution across wells
 
-For k wells, each 1 in N of the one before, with a final volume V in every well:
+For k wells, each 1 in N of the one before, ending with V in every well. Each step moves
+T = V / (N - 1) down the series. For a 1 in 2 series of 100 uL, T is 100 uL.
 
-1. Diluent first. With one tip, put the diluent volume into every well:
-   V x (N - 1) / N for each well except the first, and the same in the first well if it
-   starts as a dilution of the stock. Diluent wells can share a tip, because it only
-   ever touches the diluent.
-2. Stock into the first well, with a fresh tip.
-3. Each step down the series: fresh tip, take V / N from the well before, dispense
-   into the next well. A tip that has touched one liquid must not go into another
-   source, or it carries the first liquid over.
-4. The last well now holds V / N more than the others. Take that excess off into the
-   waste container, so every well ends at V.
+1. Diluent first. With one tip, put V of diluent into every well of the series. These
+   wells can share a tip, because it only ever touches the diluent.
+2. Stock into the first well, with a fresh tip: T of stock. The first well now holds
+   V + T at 1 in N of the stock.
+3. Each step down the series: fresh tip, take T from the well before, dispense into
+   the next well. A tip that has touched one liquid must not go into another source,
+   or it carries the first liquid over. Taking T out leaves V behind.
+4. The last well ends with V + T. Take T off into the waste container, so every well
+   ends at V.
 5. If a volume is larger than the liquid handler allows in one transfer, split it
    into equal smaller transfers.
 
-Check the arithmetic at the end: every well should hold V, at the stock concentration
-divided by N, N^2, N^3, and so on.
+Check the arithmetic before you start: every well should end with V, at the stock
+concentration divided by N, N^2, N^3, and so on down the series.
 
 ## Reading the plate
 

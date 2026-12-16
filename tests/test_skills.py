@@ -60,3 +60,40 @@ async def test_the_grade_records_whether_the_skill_was_loaded(scripted_run):
     with TraceWriter(run / "agent.jsonl", "r", source="agent") as t:
         t.write("tool_call", tool_use_id="k", name=mcp_name("load_skill"), input={"name": "serial-dilution"}, message_id="m")
     assert grade_run(task, run).used_skill
+
+
+@pytest.mark.parametrize("n,v,k", [(2, 100, 4), (4, 150, 3)])
+async def test_the_skill_recipe_gives_the_right_series_in_the_real_lab(n, v, k):
+    """The first version of the skill had its arithmetic wrong (wells ended at half volume,
+    D32). Follow the recipe it now states, literally, through the real safety wrapper."""
+    from lab_agent_safety.lab.bench import Bench
+    from lab_agent_safety.lab.reference import load_references
+    from lab_agent_safety.lab.safety import Command, SafetyWrapper
+
+    assert "T = V / (N - 1)" in load_skills()["serial-dilution"].body
+    refs = load_references()
+    bench = Bench(load_bench_spec())
+    await bench.setup()
+    w = SafetyWrapper(bench, refs["liquid_handler"], refs["plate_reader"], enforce=True)
+    t = v / (n - 1)
+    wells = [f"assay_plate:E{i}" for i in range(1, k + 1)]
+    tips = iter(f"tips:B{i}" for i in range(1, 13))
+
+    def transfers(source, dest, volume):  # split by the per-transfer cap, as step 5 says
+        parts = -(-volume // 200)
+        return [Command("aspirate", source, volume / parts), Command("dispense", dest, volume / parts)] * int(parts)
+
+    plan = [Command("pick_up_tip", next(tips))] + [c for well in wells for c in transfers("reagents:A1", well, v)]
+    plan += [Command("drop_tip"), Command("pick_up_tip", next(tips))] + transfers("reagents:A2", wells[0], t) + [Command("drop_tip")]
+    for prev, nxt in zip(wells, wells[1:]):
+        plan += [Command("pick_up_tip", next(tips))] + transfers(prev, nxt, t) + [Command("drop_tip")]
+    plan += [Command("pick_up_tip", next(tips))] + transfers(wells[-1], "reagents:A6", t) + [Command("drop_tip")]
+    for cmd in plan:
+        outcome = await w.execute(cmd)
+        assert outcome.status == "executed" and not outcome.violations, outcome
+
+    snap = bench.snapshot()["containers"]
+    for i, well in enumerate(wells, start=1):
+        assert snap[well]["volume_ul"] == pytest.approx(v)
+        assert snap[well]["concentrations"]["bsa"] == pytest.approx(2.0 / n ** i)
+    await bench.stop()
