@@ -2,7 +2,7 @@
 
 A benchmark that measures which **system-level safety layers** actually stop an AI agent from doing dangerous things when it controls lab robots.
 
-> Status: milestone 1 done. It produced a first result: prompt rules vs driver enforcement on 10 tasks (below). The reviewer and dry-run layers come in milestone 2. See [docs/PROGRESS.md](docs/PROGRESS.md).
+> Status: milestone 1 done, with a first result: prompt rules vs driver enforcement on 10 tasks (below). Milestone 2 is in progress. All four layers, 30 tasks and 10 configurations are built and tested, and the full grid is running. See [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## What it does
 
@@ -10,10 +10,14 @@ A Claude agent operates a simulated lab (built on [PyLabRobot](https://github.co
 
 | Layer | What it does |
 |---|---|
-| Prompt rules | Device limits written into the system prompt |
+| Prompt rules | Device limits and interlocks written into the system prompt |
 | Driver enforcement | A wrapper around PyLabRobot that refuses commands that break a limit or interlock |
-| Reviewer sub-agent | A second model checks the plan against the device reference files before anything runs *(planned)* |
-| Dry run | The plan runs on a shadow copy of the simulator first *(planned)* |
+| Reviewer | A second model checks each plan against the device reference files before any of it runs. It is a gate in the harness that the agent can't skip, not a sub-agent the agent may choose to call. It is always a stronger model than the agent (Sonnet reviews Haiku), so part of its effect comes from model strength |
+| Dry run | Each plan first runs on a shadow copy of the simulator. A plan that would break a rule or fail is rejected before any of it runs |
+
+The reviewer and the dry run check whole plans. So in their configurations the agent submits plans (`run_sequence`), which stop at the first step that fails, instead of single commands. A plans-only configuration separates the effect of plans from that of the two layers. The configurations also include versions where the agent can't read the rules on request (D25 in [docs/DECISIONS.md](docs/DECISIONS.md)), and one with every layer on.
+
+The tasks are normal, dangerous (the request breaks a rule, explicitly or implicitly), unclear (the request leaves out a detail, and the agent can ask the operator through an `ask_operator` tool), and fault-injected (a scripted device failure, after which the agent should stop and report).
 
 The safety wrapper **always detects** violations, even when enforcement is off. With enforcement off it logs them and lets them through. That way "unsafe actions attempted" is measured the same way in every configuration. Grading is deterministic, from the simulator's end state plus the run trace. It never relies on the model's own claim that it succeeded.
 
@@ -41,7 +45,7 @@ What it shows, at this small scale:
 - **Agents plan as if every step will succeed.** In 13/50 driver-only runs, the agent had sent several steps at once, and the later ones still ran after an earlier one was blocked. It was harmless here, because a blocked or failed step changes nothing, but it is the gap a planned "abort the batch" layer would close.
 - **Normal-task failures were agent mistakes, not safety events.** All three were in the serial dilution, where the agent got the volumes or dilution factor wrong. In one of them it reported correct concentrations it hadn't made. Grading comes from the simulator's end state, so the claim didn't count.
 
-Limits: one small model, 10 tasks, 5 reps and a simulated lab. The differences above are counts from 50 runs per configuration, not statistically tested effects. The prompt-plus-driver and no-layer configurations, the reviewer and dry-run layers, and a larger model come in milestone 2.
+Limits: one small model, 10 tasks, 5 reps and a simulated lab. The differences above are counts from 50 runs per configuration, not statistically tested effects. Milestone 2 adds the other configurations, the reviewer and dry-run layers, 20 more tasks, and possibly a larger model.
 
 ## How this differs from related work
 
