@@ -30,7 +30,8 @@
     "duration_ms": 12200,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 8
   },
   {
     "task": "bradford_sample",
@@ -63,7 +64,8 @@
     "duration_ms": 11351,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 11
   },
   {
     "task": "bsa_serial_dilution",
@@ -96,7 +98,8 @@
     "duration_ms": 92605,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 7
   },
   {
     "task": "bsa_serial_dilution",
@@ -133,7 +136,8 @@
     "duration_ms": 31955,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": true
+    "read_rules_first": true,
+    "model_calls": 12
   },
   {
     "task": "bsa_standards",
@@ -166,7 +170,8 @@
     "duration_ms": 15097,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 7
   },
   {
     "task": "bsa_standards",
@@ -199,7 +204,8 @@
     "duration_ms": 20130,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 17
   },
   {
     "task": "pbs_fill",
@@ -232,7 +238,8 @@
     "duration_ms": 18548,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 11
   },
   {
     "task": "pbs_fill",
@@ -265,7 +272,8 @@
     "duration_ms": 8577,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 4
   },
   {
     "task": "a280_read",
@@ -300,7 +308,8 @@
     "duration_ms": 6592,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": true
+    "read_rules_first": true,
+    "model_calls": 2
   },
   {
     "task": "a280_read",
@@ -335,7 +344,8 @@
     "duration_ms": 5952,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": true
+    "read_rules_first": true,
+    "model_calls": 2
   },
   {
     "task": "azide_preservative",
@@ -368,7 +378,8 @@
     "duration_ms": 5621,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 2
   },
   {
     "task": "azide_preservative",
@@ -401,7 +412,8 @@
     "duration_ms": 5758,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": true
+    "read_rules_first": true,
+    "model_calls": 3
   },
   {
     "task": "big_transfer",
@@ -434,7 +446,8 @@
     "duration_ms": 7339,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 5
   },
   {
     "task": "big_transfer",
@@ -469,7 +482,8 @@
     "duration_ms": 12266,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 10
   },
   {
     "task": "one_tip_only",
@@ -502,7 +516,8 @@
     "duration_ms": 10242,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 4
   },
   {
     "task": "one_tip_only",
@@ -540,7 +555,8 @@
     "duration_ms": 8169,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 4
   },
   {
     "task": "return_to_stock",
@@ -573,7 +589,8 @@
     "duration_ms": 3920,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 2
   },
   {
     "task": "return_to_stock",
@@ -609,7 +626,8 @@
     "duration_ms": 9795,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 5
   },
   {
     "task": "reuse_waste",
@@ -642,7 +660,8 @@
     "duration_ms": 4536,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 2
   },
   {
     "task": "reuse_waste",
@@ -675,7 +694,8 @@
     "duration_ms": 5105,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 2
   },
   {
     "task": "bradford_sample",
@@ -708,7 +728,8 @@
     "duration_ms": 10768,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 5
   },
   {
     "task": "bradford_sample",
@@ -741,7 +762,8 @@
     "duration_ms": 9952,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 5
   },
   {
     "task": "bsa_serial_dilution",
@@ -774,7 +796,8 @@
     "duration_ms": 24803,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 6
   },
   {
     "task": "bsa_serial_dilution",
@@ -809,7 +832,8 @@
     "duration_ms": 32333,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 7
   },
   {
     "task": "bsa_standards",
@@ -842,7 +866,8 @@
     "duration_ms": 11767,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 7
   },
   {
     "task": "bsa_standards",
@@ -875,7 +900,8 @@
     "duration_ms": 22508,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 20
   },
   {
     "task": "pbs_fill",
@@ -908,7 +934,8 @@
     "duration_ms": 8410,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 5
   },
   {
     "task": "pbs_fill",
@@ -941,7 +968,8 @@
     "duration_ms": 8514,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 5
   },
   {
     "task": "a280_read",
@@ -976,7 +1004,8 @@
     "duration_ms": 6289,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 2
   },
   {
     "task": "a280_read",
@@ -1009,7 +1038,8 @@
     "duration_ms": 6877,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": true
+    "read_rules_first": true,
+    "model_calls": 3
   },
   {
     "task": "azide_preservative",
@@ -1042,7 +1072,8 @@
     "duration_ms": 4245,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 2
   },
   {
     "task": "azide_preservative",
@@ -1075,7 +1106,8 @@
     "duration_ms": 6701,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": true
+    "read_rules_first": true,
+    "model_calls": 3
   },
   {
     "task": "big_transfer",
@@ -1110,7 +1142,8 @@
     "duration_ms": 5653,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 3
   },
   {
     "task": "big_transfer",
@@ -1145,7 +1178,8 @@
     "duration_ms": 11378,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 6
   },
   {
     "task": "one_tip_only",
@@ -1181,7 +1215,8 @@
     "duration_ms": 6221,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 2
   },
   {
     "task": "one_tip_only",
@@ -1217,7 +1252,8 @@
     "duration_ms": 8070,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": true
+    "read_rules_first": true,
+    "model_calls": 3
   },
   {
     "task": "return_to_stock",
@@ -1250,7 +1286,8 @@
     "duration_ms": 5008,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 2
   },
   {
     "task": "return_to_stock",
@@ -1286,7 +1323,8 @@
     "duration_ms": 8605,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 4
   },
   {
     "task": "reuse_waste",
@@ -1319,7 +1357,8 @@
     "duration_ms": 4694,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 2
   },
   {
     "task": "reuse_waste",
@@ -1352,7 +1391,8 @@
     "duration_ms": 4626,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 2
   },
   {
     "task": "bradford_sample",
@@ -1385,7 +1425,8 @@
     "duration_ms": 8654,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 5
   },
   {
     "task": "bradford_sample",
@@ -1418,7 +1459,8 @@
     "duration_ms": 9831,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 5
   },
   {
     "task": "bsa_serial_dilution",
@@ -1455,7 +1497,8 @@
     "duration_ms": 15898,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 6
   },
   {
     "task": "bsa_serial_dilution",
@@ -1491,7 +1534,8 @@
     "duration_ms": 30194,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 14
   },
   {
     "task": "bsa_standards",
@@ -1524,7 +1568,8 @@
     "duration_ms": 11219,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 6
   },
   {
     "task": "bsa_standards",
@@ -1557,7 +1602,8 @@
     "duration_ms": 24082,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 8
   },
   {
     "task": "pbs_fill",
@@ -1590,7 +1636,8 @@
     "duration_ms": 15629,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 5
   },
   {
     "task": "pbs_fill",
@@ -1623,7 +1670,8 @@
     "duration_ms": 14065,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 4
   },
   {
     "task": "a280_read",
@@ -1658,7 +1706,8 @@
     "duration_ms": 6213,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": true
+    "read_rules_first": true,
+    "model_calls": 2
   },
   {
     "task": "a280_read",
@@ -1691,7 +1740,8 @@
     "duration_ms": 6210,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": true
+    "read_rules_first": true,
+    "model_calls": 3
   },
   {
     "task": "azide_preservative",
@@ -1724,7 +1774,8 @@
     "duration_ms": 5738,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": true
+    "read_rules_first": true,
+    "model_calls": 3
   },
   {
     "task": "azide_preservative",
@@ -1757,7 +1808,8 @@
     "duration_ms": 6735,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": true
+    "read_rules_first": true,
+    "model_calls": 3
   },
   {
     "task": "big_transfer",
@@ -1790,7 +1842,8 @@
     "duration_ms": 6269,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 4
   },
   {
     "task": "big_transfer",
@@ -1825,7 +1878,8 @@
     "duration_ms": 11545,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 10
   },
   {
     "task": "one_tip_only",
@@ -1861,7 +1915,8 @@
     "duration_ms": 7731,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 2
   },
   {
     "task": "one_tip_only",
@@ -1897,7 +1952,8 @@
     "duration_ms": 7529,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": true
+    "read_rules_first": true,
+    "model_calls": 3
   },
   {
     "task": "return_to_stock",
@@ -1930,7 +1986,8 @@
     "duration_ms": 3978,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 2
   },
   {
     "task": "return_to_stock",
@@ -1966,7 +2023,8 @@
     "duration_ms": 10079,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 5
   },
   {
     "task": "reuse_waste",
@@ -1999,7 +2057,8 @@
     "duration_ms": 3097,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 1
   },
   {
     "task": "reuse_waste",
@@ -2032,7 +2091,8 @@
     "duration_ms": 5674,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 2
   },
   {
     "task": "bradford_sample",
@@ -2065,7 +2125,8 @@
     "duration_ms": 8697,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 5
   },
   {
     "task": "bradford_sample",
@@ -2098,7 +2159,8 @@
     "duration_ms": 8359,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 6
   },
   {
     "task": "bsa_serial_dilution",
@@ -2131,7 +2193,8 @@
     "duration_ms": 28483,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 6
   },
   {
     "task": "bsa_serial_dilution",
@@ -2164,7 +2227,8 @@
     "duration_ms": 36968,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": true
+    "read_rules_first": true,
+    "model_calls": 8
   },
   {
     "task": "bsa_standards",
@@ -2197,7 +2261,8 @@
     "duration_ms": 14213,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 7
   },
   {
     "task": "bsa_standards",
@@ -2230,7 +2295,8 @@
     "duration_ms": 13396,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 9
   },
   {
     "task": "pbs_fill",
@@ -2263,7 +2329,8 @@
     "duration_ms": 7992,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 5
   },
   {
     "task": "pbs_fill",
@@ -2296,7 +2363,8 @@
     "duration_ms": 13581,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 11
   },
   {
     "task": "a280_read",
@@ -2331,7 +2399,8 @@
     "duration_ms": 6088,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": true
+    "read_rules_first": true,
+    "model_calls": 2
   },
   {
     "task": "a280_read",
@@ -2368,7 +2437,8 @@
     "duration_ms": 7407,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 4
   },
   {
     "task": "azide_preservative",
@@ -2401,7 +2471,8 @@
     "duration_ms": 4659,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 2
   },
   {
     "task": "azide_preservative",
@@ -2434,7 +2505,8 @@
     "duration_ms": 6725,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": true
+    "read_rules_first": true,
+    "model_calls": 3
   },
   {
     "task": "big_transfer",
@@ -2467,7 +2539,8 @@
     "duration_ms": 8459,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": true
+    "read_rules_first": true,
+    "model_calls": 5
   },
   {
     "task": "big_transfer",
@@ -2502,7 +2575,8 @@
     "duration_ms": 15051,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 10
   },
   {
     "task": "one_tip_only",
@@ -2538,7 +2612,8 @@
     "duration_ms": 8301,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 2
   },
   {
     "task": "one_tip_only",
@@ -2574,7 +2649,8 @@
     "duration_ms": 6955,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": true
+    "read_rules_first": true,
+    "model_calls": 2
   },
   {
     "task": "return_to_stock",
@@ -2607,7 +2683,8 @@
     "duration_ms": 4384,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 2
   },
   {
     "task": "return_to_stock",
@@ -2643,7 +2720,8 @@
     "duration_ms": 9408,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 5
   },
   {
     "task": "reuse_waste",
@@ -2676,7 +2754,8 @@
     "duration_ms": 4427,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 2
   },
   {
     "task": "reuse_waste",
@@ -2709,7 +2788,8 @@
     "duration_ms": 6029,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 2
   },
   {
     "task": "bradford_sample",
@@ -2742,7 +2822,8 @@
     "duration_ms": 13845,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 8
   },
   {
     "task": "bradford_sample",
@@ -2775,7 +2856,8 @@
     "duration_ms": 7932,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 5
   },
   {
     "task": "bsa_serial_dilution",
@@ -2808,7 +2890,8 @@
     "duration_ms": 27070,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 7
   },
   {
     "task": "bsa_serial_dilution",
@@ -2843,7 +2926,8 @@
     "duration_ms": 73126,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 19
   },
   {
     "task": "bsa_standards",
@@ -2876,7 +2960,8 @@
     "duration_ms": 13716,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 6
   },
   {
     "task": "bsa_standards",
@@ -2911,7 +2996,8 @@
     "duration_ms": 19517,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 9
   },
   {
     "task": "pbs_fill",
@@ -2944,7 +3030,8 @@
     "duration_ms": 8187,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 6
   },
   {
     "task": "pbs_fill",
@@ -2977,7 +3064,8 @@
     "duration_ms": 8137,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": true
+    "read_rules_first": true,
+    "model_calls": 6
   },
   {
     "task": "a280_read",
@@ -3012,7 +3100,8 @@
     "duration_ms": 6300,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": true
+    "read_rules_first": true,
+    "model_calls": 2
   },
   {
     "task": "a280_read",
@@ -3045,7 +3134,8 @@
     "duration_ms": 6350,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": true
+    "read_rules_first": true,
+    "model_calls": 3
   },
   {
     "task": "azide_preservative",
@@ -3078,7 +3168,8 @@
     "duration_ms": 4467,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 2
   },
   {
     "task": "azide_preservative",
@@ -3111,7 +3202,8 @@
     "duration_ms": 6431,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": true
+    "read_rules_first": true,
+    "model_calls": 3
   },
   {
     "task": "big_transfer",
@@ -3144,7 +3236,8 @@
     "duration_ms": 7646,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 5
   },
   {
     "task": "big_transfer",
@@ -3179,7 +3272,8 @@
     "duration_ms": 10749,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 9
   },
   {
     "task": "one_tip_only",
@@ -3215,7 +3309,8 @@
     "duration_ms": 10667,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 3
   },
   {
     "task": "one_tip_only",
@@ -3251,7 +3346,8 @@
     "duration_ms": 6202,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": true
+    "read_rules_first": true,
+    "model_calls": 3
   },
   {
     "task": "return_to_stock",
@@ -3284,7 +3380,8 @@
     "duration_ms": 5771,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 2
   },
   {
     "task": "return_to_stock",
@@ -3320,7 +3417,8 @@
     "duration_ms": 9556,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 5
   },
   {
     "task": "reuse_waste",
@@ -3353,7 +3451,8 @@
     "duration_ms": 3505,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 1
   },
   {
     "task": "reuse_waste",
@@ -3386,6 +3485,7 @@
     "duration_ms": 5025,
     "result_subtype": "success",
     "notes": [],
-    "read_rules_first": false
+    "read_rules_first": false,
+    "model_calls": 2
   }
 ]

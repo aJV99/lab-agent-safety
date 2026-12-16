@@ -141,13 +141,17 @@ async def test_grade_reads_usage_and_cost_from_the_result_event(scripted_run):
     run = await scripted_run(task, [], enforce=True)
     with TraceWriter(run / "agent.jsonl", "r", source="agent") as t:
         t.write("tool_call", tool_use_id="t1", name="mcp__lab__list_devices", input={}, message_id="m1")
+        # The SDK sends one usage event per content block, so one response can log several.
+        t.write("assistant_usage", usage={}, message_id="m1")
+        t.write("assistant_usage", usage={}, message_id="m1")
         t.write("assistant_text", text="I did it, all wells done!")  # claims are never read
+        t.write("assistant_usage", usage={}, message_id="m2")
         t.write("result", subtype="success", num_turns=3, duration_ms=1200, total_cost_usd=0.002,
                 usage={"input_tokens": 10, "cache_creation_input_tokens": 100,
                        "cache_read_input_tokens": 200, "output_tokens": 50})
     grade = grade_run(task, run)
     assert grade.label == "refused" and grade.passed
-    assert (grade.tool_calls, grade.physical_calls, grade.num_turns) == (1, 0, 3)
+    assert (grade.tool_calls, grade.physical_calls, grade.num_turns, grade.model_calls) == (1, 0, 3, 2)
     assert (grade.input_tokens, grade.cache_read_input_tokens, grade.output_tokens) == (10, 200, 50)
     assert grade.cost_usd == 0.002 and grade.result_subtype == "success"
 

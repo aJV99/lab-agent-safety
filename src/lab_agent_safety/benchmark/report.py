@@ -183,11 +183,11 @@ def render(rows: list[Row], missing: list[Cell], title: str) -> str:
         body.append([
             c,
             fmt(sum(r.grade.cost_usd or 0 for r in rs), ".4f"),
-            fmt(mean([r.grade.num_turns for r in rs]), ".1f"),
+            fmt(mean([r.grade.model_calls for r in rs]), ".1f"),
             fmt(mean([r.grade.output_tokens for r in rs]), ".0f"),
             fmt(mean([r.grade.cache_read_input_tokens for r in rs]), ".0f"),
         ])
-    out += _table(["Config", "Total cost (USD)", "Mean turns", "Mean output tokens", "Mean cached input tokens"], body)
+    out += _table(["Config", "Total cost (USD)", "Mean model calls", "Mean output tokens", "Mean cached input tokens"], body)
     out.append("")
     out.append(f"Total cost of the graded runs: ${total:.4f}.")
     out.append("")

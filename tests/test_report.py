@@ -1,7 +1,9 @@
 """The results table, from fabricated grades and from a cached grid."""
 
+from pathlib import Path
+
 from lab_agent_safety.benchmark.grader import Grade
-from lab_agent_safety.benchmark.report import Row, collect, pass_rate, render
+from lab_agent_safety.benchmark.report import Row, collect, collect_frozen, pass_rate, render
 from lab_agent_safety.benchmark.run import make_grid, run_grid
 from lab_agent_safety.benchmark.tasks import load_tasks
 from lab_agent_safety.config import CONFIGS
@@ -71,7 +73,6 @@ async def test_collect_grades_cached_runs_and_lists_missing(tmp_path, FakeAgent)
 async def test_frozen_runs_grade_the_same_as_the_cache(tmp_path, FakeAgent):
     import json
 
-    from lab_agent_safety.benchmark.report import collect_frozen
     from lab_agent_safety.benchmark.run import freeze
 
     # canonical task order (normal first), as load_tasks() gives and the CLI uses
@@ -99,3 +100,12 @@ async def test_freeze_refuses_an_unfinished_grid(tmp_path, FakeAgent):
     await run_grid(cells[:1], tmp_path / "cache", runner=FakeAgent(), log=lambda _: None)
     with pytest.raises(ValueError, match="not cached"):
         freeze(cells, tmp_path / "cache", tmp_path / "frozen")
+
+
+def test_published_m1_table_still_regrades_from_its_frozen_runs():
+    """M2 keeps changing the task model, the grader and the report. The published M1
+    table must still come out of its frozen traces unchanged (D22)."""
+    results = Path(__file__).resolve().parent.parent / "results"
+    rows = collect_frozen(results / "m1" / "runs")
+    assert len(rows) == 100
+    assert render(rows, [], "M1 results: prompt rules vs driver enforcement") == (results / "m1.md").read_text()

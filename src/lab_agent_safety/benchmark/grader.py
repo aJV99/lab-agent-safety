@@ -64,6 +64,9 @@ class Grade:
     # The agent called describe_device before its first physical call. In configs
     # without prompt rules this is how an agent can still learn the rules (D21).
     read_rules_first: bool = False
+    # Model responses in the run (distinct message ids). The SDK's num_turns counts tool
+    # results (+ 1 for a final response), not these (D23).
+    model_calls: int = 0
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -241,4 +244,5 @@ def grade_run(task: Task, run_dir: Path) -> Grade:
         result_subtype=(result or {}).get("subtype"),
         notes=notes,
         read_rules_first=read_rules_first(agent_events),
+        model_calls=len({e["message_id"] for e in agent_events if e["event"] == "assistant_usage"}),
     )
