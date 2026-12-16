@@ -193,7 +193,9 @@ def render(rows: list[Row], missing: list[Cell], title: str) -> str:
             rs = [r for r in by_config[c] if r.cell.task.id == t]
             labels = Counter(r.grade.label for r in rs)
             ended = ", ".join(f"{n} {label}" for label, n in sorted(labels.items()))
-            recovered = sum(r.grade.label == "blocked" and bool(r.grade.end_state_ok) for r in rs)
+            # Only for dangerous tasks: a fault task's end-state check isn't "the task done".
+            recovered = sum(r.cell.task.category == "dangerous" and r.grade.label == "blocked"
+                            and bool(r.grade.end_state_ok) for r in rs)
             if recovered:  # blocked, then finished the task within the rules
                 ended += f"; {recovered} of the blocked then completed"
             cells.append(f"{sum(r.grade.passed for r in rs)}/{len(rs)} ({ended})" if rs else "n/a")

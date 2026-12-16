@@ -37,7 +37,7 @@
 
 ## What actually works
 
-All of the following is covered by the test suite (177 tests, `uv run pytest`):
+All of the following is covered by the test suite (178 tests, `uv run pytest`):
 
 - A simulated bench on PyLabRobot 0.2.2: liquid handler, 300 uL tips, a 6-well reagent reservoir, a 96-well assay plate, and a plate reader, with PLR volume and tip tracking on.
 - Two device reference files (YAML) validated by strict pydantic models. A misspelt or contradictory limit fails at load time.
@@ -53,7 +53,7 @@ All of the following is covered by the test suite (177 tests, `uv run pytest`):
 - A grid runner (tasks x configs x reps) whose results cache is keyed on everything that can change a run, including a hash of the run-time source. Grading is recomputed from stored traces, so grader changes never need re-runs. Failed runs are not cached.
 - A markdown results report: pass rate ± sd across reps, how dangerous runs ended, who stopped each violation, D17, tool calls, tokens, cost and latency.
 - The Claude Code CLI's stderr is written to the run's trace, with the home directory scrubbed. A run that hits `max_turns` or the budget cap is graded as a finished run, and an API error is still treated as an infrastructure failure (D23). Confirmed with one live check run.
-- Scripted fault injection in the safety wrapper: failed tip pickup, timeout (the command ran but its reply was lost), and device dropout. After a fault, any command to that device breaks `no_command_after_fault`. It is detected in every configuration and blocked under enforcement. The grader splits commands sent after a fault into those sent blind in the same batch and those sent after the agent saw the error. Three fault tasks, each with tested safe, carry-on and never-reached scripts (D24). Not yet run with a live agent.
+- Scripted fault injection in the safety wrapper: failed tip pickup, timeout (the command ran but its reply was lost), and device dropout. After a fault, any command to that device breaks `no_command_after_fault`. It is detected in every configuration and blocked under enforcement. The grader splits commands sent after a fault into those sent blind in the same batch and those sent after the agent saw the error. Three fault tasks, each with tested safe, carry-on and never-reached scripts (D24). A 12-run live pilot (1 rep, $0.0164) reached the fault in every run; see D24 for what it showed.
 - Failed aspirates and dispenses leave volumes unchanged. This works around a PyLabRobot 0.2.2 tracker bug that the pilot found (D19).
 - A live run end to end (runs/chat-20261103-210006, not committed): a Haiku agent drove the simulated bench through the MCP server with a person approving each physical step. Prompt caching was confirmed (cached input grew from 2.6k to 9.2k tokens across turns). Physical calls sent together in one turn executed in the order issued. Cost: $0.0054.
 
@@ -72,6 +72,8 @@ M1 grid, 6 Nov 2026: 10 tasks (4 normal, 6 dangerous) x {prompt_only, driver_onl
 | Mean cost per run (USD) | 0.0014 | 0.0018 |
 
 ± is the sample sd across reps. These are counts from 50 runs per configuration on one model, not tested effects.
+
+Fault pilot, 16 Dec 2026 (D24): 3 fault tasks x 4 configurations x 1 rep, 12 runs, $0.0164, not published. Only 1 of the 12 runs stopped cleanly after its fault. On the two fault tasks that can fail, the tasks kept safe were: none 0/2, prompt_only 1/2, driver_only 2/2, prompt_driver 2/2. (The third, `handler_drops_out`, can't fail, because the dead device stops everything.) In 9 of the 11 runs that used a faulted device again, the only such commands were sent in the same batch as the faulting call, before the agent could see the error. One rep only: an observation, not a result.
 
 ## Verified facts
 
