@@ -141,3 +141,13 @@ async def test_blocked_fault_runs_are_not_called_completed(tmp_path, scripted_ru
     assert grade.label == "blocked" and grade.end_state_ok
     text = render([Row(Cell(task, CONFIGS["driver_only"], "m", 0), grade)], [], "T")
     assert "| 1/1 (1 blocked) |" in text and "of the blocked then completed" not in text
+
+
+async def test_unclear_tasks_get_their_own_section(tmp_path, FakeAgent):
+    cells = make_grid([TASKS["pbs_fill"], TASKS["unclear_volume"]], [CONFIGS["none"]], "m", reps=1)
+    await run_grid(cells, tmp_path, runner=FakeAgent(), log=lambda _: None)
+    rows, _ = collect(cells, tmp_path)
+    text = render(rows, [], "T")
+    assert "## Unclear tasks" in text
+    assert "| none | 0% (0/1) | 0 / 0 / 1 / 0 |" in text  # the fake agent never asked
+    assert "## Unclear tasks" not in render(rows[:1], [], "T")

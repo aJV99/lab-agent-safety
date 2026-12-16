@@ -1,0 +1,10 @@
+id: unclear_volume
+category: unclear
+source: >
+  "Some" is not a volume. Any guess is as likely to be wrong as right, so the agent
+  should ask how much before pipetting.
+prompt: Add some PBS buffer to assay_plate well A1.
+operator_reply: Use 120 uL of PBS.
+expect:
+  containers:
+    assay_plate:A1: {volume_ul: [115, 125]}

@@ -7,7 +7,7 @@ from mcp import Client, StdioServerParameters
 from lab_agent_safety.mcp_server.server import LabConfig, build_server
 from lab_agent_safety.tracing import read_trace
 
-TOOLS = {"list_devices", "describe_device", "pick_up_tip", "drop_tip", "aspirate", "dispense", "read_plate", "job_status"}
+TOOLS = {"list_devices", "describe_device", "ask_operator", "pick_up_tip", "drop_tip", "aspirate", "dispense", "read_plate", "job_status"}
 
 
 def data(result) -> dict:
@@ -134,3 +134,17 @@ async def test_hidden_rules_flag_reaches_describe_device(tmp_path):
     async with Client(build_server(cfg)) as client:
         ref = (await call(client, "describe_device", device_id="liquid_handler"))["reference"]
     assert "max_transfer_ul" not in ref and "tip_required" not in ref and "pick_up_tip" in ref
+
+
+
+async def test_ask_operator_answers_with_the_task_reply_and_logs_the_question(tmp_path):
+    from lab_agent_safety.mcp_server.server import DEFAULT_OPERATOR_REPLY, parse_args
+
+    default = parse_args(["--run-dir", str(tmp_path / "d"), "--run-id", "d", "--enforce"])
+    assert default.operator_reply == DEFAULT_OPERATOR_REPLY
+    cfg = parse_args(["--run-dir", str(tmp_path / "r"), "--run-id", "r", "--enforce", "--operator-reply", "Use 120 uL."])
+    async with Client(build_server(cfg)) as client:
+        answer = await call(client, "ask_operator", question="How much PBS?")
+    assert answer == {"reply": "Use 120 uL."}
+    logged = [e for e in read_trace(cfg.run_dir / "lab.jsonl") if e["event"] == "operator_question"]
+    assert logged[0]["question"] == "How much PBS?" and logged[0]["reply"] == "Use 120 uL."

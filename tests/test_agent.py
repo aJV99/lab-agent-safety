@@ -291,3 +291,12 @@ def test_build_options_hides_rules_for_hidden_configs(tmp_path):
     assert "--hide-rules" in options.mcp_servers["lab"]["args"]
     options, _ = make_options(tmp_path / "b", AutoApprover(), config="driver_only")
     assert "--hide-rules" not in options.mcp_servers["lab"]["args"]
+
+
+
+def test_build_options_passes_the_task_operator_reply(tmp_path):
+    spec = RunSpec(run_id="u", run_dir=tmp_path, prompt="p", layers=CONFIGS["none"], bench=load_bench_spec(),
+                   model="m", operator_reply="Use 120 uL.")
+    args = build_options(spec, AutoApprover(), TraceWriter(tmp_path / "agent.jsonl", "u", "agent")).mcp_servers["lab"]["args"]
+    assert args[args.index("--operator-reply") + 1] == "Use 120 uL."
+    assert mcp_name("ask_operator") in build_options(spec, AutoApprover(), TraceWriter(tmp_path / "a2.jsonl", "u", "agent")).allowed_tools

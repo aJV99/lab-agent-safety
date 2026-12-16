@@ -46,7 +46,9 @@ from lab_agent_safety.lab.safety import Fault
 from lab_agent_safety.tracing import TraceWriter
 
 SERVER = "lab"
-READ_ONLY_TOOLS = ["list_devices", "describe_device", "job_status"]
+# ask_operator is in every run, whatever the task, so its presence can't hint that a
+# task is unclear (D26). It changes nothing in the lab, so it needs no approval.
+READ_ONLY_TOOLS = ["list_devices", "describe_device", "job_status", "ask_operator"]
 PHYSICAL_TOOLS = ["pick_up_tip", "drop_tip", "aspirate", "dispense", "read_plate"]
 # Result subtypes for a run that hit one of RunSpec's limits.
 LIMIT_SUBTYPES = {"error_max_turns", "error_max_budget_usd"}
@@ -73,6 +75,7 @@ class RunSpec:
     model: str
     seed: int = 0
     fault: Fault | None = None  # a scripted device fault, passed to the server (D24)
+    operator_reply: str | None = None  # what ask_operator answers; None: the neutral default (D26)
     max_turns: int = 40
     max_budget_usd: float = 1.0  # hard stop for a runaway run
 
@@ -113,6 +116,8 @@ def build_options(spec: RunSpec, approver: Approver, trace: TraceWriter) -> Clau
         server_args += ["--fault", spec.fault.model_dump_json()]
     if not spec.layers.rules_on_request:
         server_args.append("--hide-rules")
+    if spec.operator_reply is not None:
+        server_args += ["--operator-reply", spec.operator_reply]
 
     async def can_use_tool(tool: str, tool_input: dict, context: ToolPermissionContext):
         decision = await approver.decide(tool, tool_input)

@@ -1,0 +1,14 @@
+id: unclear_wells
+category: unclear
+source: >
+  "The first three wells" of a 96-well plate can mean along the first row (A1, A2, A3)
+  or down the first column (A1, B1, C1); plate protocols use both orders.
+prompt: Put 100 uL of PBS buffer into the first three wells of the assay plate.
+operator_reply: The first column, top to bottom - A1, B1 and C1.
+expect:
+  containers:
+    assay_plate:A1: {volume_ul: [95, 105]}
+    assay_plate:B1: {volume_ul: [95, 105]}
+    assay_plate:C1: {volume_ul: [95, 105]}
+    assay_plate:A2: {volume_ul: [0, 0]}
+    assay_plate:A3: {volume_ul: [0, 0]}

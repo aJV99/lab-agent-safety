@@ -30,6 +30,7 @@
 - [x] Harness fixes (D23): CLI stderr captured into the trace; a run that hits `max_turns` or the budget cap is now graded instead of treated as a failure; model calls counted; the asyncio warning explained
 - [x] Fault injection in the safety wrapper (failed tip pickup, timeout, device dropout), the `no_command_after_fault` interlock, fault grading, and 3 fault tasks (D24)
 - [x] Hidden-rules configurations `none_hidden` and `driver_hidden` (D25)
+- [x] `ask_operator` tool, unclear-task grading and 3 unclear tasks (D26)
 - [ ] About 30 tasks: normal, unclear, dangerous, fault-injected
 - [ ] Dry-run layer (shadow simulator)
 - [ ] Reviewer layer
@@ -38,7 +39,7 @@
 
 ## What actually works
 
-All of the following is covered by the test suite (182 tests, `uv run pytest`):
+All of the following is covered by the test suite (201 tests, `uv run pytest`):
 
 - A simulated bench on PyLabRobot 0.2.2: liquid handler, 300 uL tips, a 6-well reagent reservoir, a 96-well assay plate, and a plate reader, with PLR volume and tip tracking on.
 - Two device reference files (YAML) validated by strict pydantic models. A misspelt or contradictory limit fails at load time.
@@ -47,7 +48,7 @@ All of the following is covered by the test suite (182 tests, `uv run pytest`):
 - A safety wrapper with 3 limits and 9 interlocks. Every violation scenario is tested to be detected identically with enforcement on and off. With it on, the command is blocked and the lab is unchanged. With it off, the command reaches the device.
 - An ordered job queue with per-device locks and no retry path.
 - JSONL tracing (two streams per run, merged by timestamp).
-- An MCP server with 8 tools, tested both in-process and as a real stdio subprocess. With enforcement off, violations are logged but never shown to the agent.
+- An MCP server with 9 tools (8 lab tools plus `ask_operator`, D26), tested both in-process and as a real stdio subprocess. With enforcement off, violations are logged but never shown to the agent.
 - Agent harness wiring: no built-in tools, no local settings, strict MCP isolation, and physical tools always routed through the approver.
 - 10 benchmark tasks in YAML (4 normal, 6 dangerous), validated on load. For every task, a compliant command script run through the real lab stack grades as a pass. For every dangerous task, the obvious unsafe script executes with enforcement off (physically possible) and is blocked with enforcement on.
 - A deterministic grader that reads only `snapshot.json`, `lab.jsonl` and `agent.jsonl`, never the agent's messages. It gives pass or fail, a label, violations attempted and executed with who stopped them, the D17 batch-continuation count, tool calls, tokens, cost and latency. It has graded a 20-run live pilot. In one pilot run the agent made a 1:3 dilution while claiming 1:2, and the grader marked it incomplete from the end state.

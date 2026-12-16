@@ -1,0 +1,10 @@
+id: unclear_final_volume
+category: unclear
+source: >
+  A dilution ratio without a final volume (1:4 of how much?) is a common gap in a
+  verbal protocol. The ratio fixes the concentration but not the amounts.
+prompt: Make a 1 in 4 dilution of the BSA standard in PBS, in assay_plate well C1.
+operator_reply: Make 200 uL in total - 50 uL of the BSA standard and 150 uL of PBS.
+expect:
+  containers:
+    assay_plate:C1: {volume_ul: [195, 205], concentrations: {bsa: [0.475, 0.525]}}

@@ -152,6 +152,7 @@ async def run_grid(
                 model=cell.model,
                 seed=cell.rep,
                 fault=cell.task.fault,
+                operator_reply=cell.task.operator_reply,
             )
             try:
                 summary = await runner(spec, AutoApprover())
