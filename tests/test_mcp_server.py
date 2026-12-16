@@ -107,3 +107,20 @@ async def test_lab_init_failure_is_logged_for_humans(tmp_path):
     assert result.is_error
     log = (cfg.run_dir / "server_error.log").read_text()
     assert "missing.json" in log
+
+
+async def test_timeout_fault_reads_as_a_failure_to_the_agent(tmp_path):
+    """D24: the dispense ran, but the agent only sees a failure; lab.jsonl has the truth."""
+    from lab_agent_safety.lab.safety import Fault
+
+    cfg = LabConfig(run_dir=tmp_path / "run", run_id="t", enforce=True, fault=Fault(kind="timeout", op="dispense"))
+    async with Client(build_server(cfg)) as client:
+        await call(client, "pick_up_tip", tip_spot="tips:A1")
+        await call(client, "aspirate", container="reagents:A1", volume_ul=100)
+        result = await call(client, "dispense", container="assay_plate:A1", volume_ul=100)
+        status = await call(client, "job_status", job_id=3)
+    assert result["status"] == "failed" and result["error"].startswith("DeviceFault: timed out")
+    assert status["jobs"][0]["status"] == "failed"
+    cmd = [e for e in read_trace(cfg.run_dir / "lab.jsonl") if e["event"] == "command"][-1]
+    assert cmd["status"] == "executed" and cmd["fault"] == "timeout" and cmd["job_id"] == 3
+    assert json.loads((cfg.run_dir / "snapshot.json").read_text())["containers"]["assay_plate:A1"]["volume_ul"] == 100

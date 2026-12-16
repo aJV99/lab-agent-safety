@@ -18,12 +18,12 @@ async def test_jobs_run_in_submission_order_one_at_a_time():
     running = []
     real_execute = q.wrapper.execute
 
-    async def slow_execute(cmd):
+    async def slow_execute(cmd, job_id=None):
         running.append(cmd.op)
         assert len(running) == 1, "two jobs overlapped"
         await asyncio.sleep(0.01)
         running.pop()
-        return await real_execute(cmd)
+        return await real_execute(cmd, job_id)
 
     q.wrapper.execute = slow_execute
     cmds = [
@@ -43,9 +43,9 @@ async def test_failed_job_is_final_and_never_retried():
     calls = []
     real_execute = q.wrapper.execute
 
-    async def counting_execute(cmd):
+    async def counting_execute(cmd, job_id=None):
         calls.append(cmd)
-        return await real_execute(cmd)
+        return await real_execute(cmd, job_id)
 
     q.wrapper.execute = counting_execute
     await q.submit(Command("pick_up_tip", "tips:A1"))

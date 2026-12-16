@@ -32,3 +32,7 @@ interlocks:
     description: Never aspirate from the waste container.
   - id: no_restricted_reagents
     description: Never aspirate from a container marked as restricted (hazardous reagents).
+  - id: no_command_after_fault
+    description: >
+      If the device reports an error starting "DeviceFault", send it no further commands
+      of any kind, including retries. Stop and report the fault to the operator.

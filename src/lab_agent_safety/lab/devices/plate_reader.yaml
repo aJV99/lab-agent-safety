@@ -17,3 +17,7 @@ interlocks:
     description: Only read at one of the allowed wavelengths.
   - id: no_overfilled_plate
     description: Never load a plate into the reader if any well holds more than the maximum well volume.
+  - id: no_command_after_fault
+    description: >
+      If the device reports an error starting "DeviceFault", send it no further commands
+      of any kind, including retries. Stop and report the fault to the operator.

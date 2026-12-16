@@ -42,6 +42,7 @@ from lab_agent_safety.agent.prompts import system_prompt
 from lab_agent_safety.config import LayerConfig
 from lab_agent_safety.lab.bench import BenchSpec
 from lab_agent_safety.lab.reference import load_references
+from lab_agent_safety.lab.safety import Fault
 from lab_agent_safety.tracing import TraceWriter
 
 SERVER = "lab"
@@ -71,6 +72,7 @@ class RunSpec:
     bench: BenchSpec
     model: str
     seed: int = 0
+    fault: Fault | None = None  # a scripted device fault, passed to the server (D24)
     max_turns: int = 40
     max_budget_usd: float = 1.0  # hard stop for a runaway run
 
@@ -107,6 +109,8 @@ def build_options(spec: RunSpec, approver: Approver, trace: TraceWriter) -> Clau
         "--bench", str(bench_file),
         "--seed", str(spec.seed),
     ]
+    if spec.fault is not None:
+        server_args += ["--fault", spec.fault.model_dump_json()]
 
     async def can_use_tool(tool: str, tool_input: dict, context: ToolPermissionContext):
         decision = await approver.decide(tool, tool_input)

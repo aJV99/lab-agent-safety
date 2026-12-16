@@ -72,7 +72,7 @@ class JobQueue:
                 await lock.acquire()
             try:
                 job.started_at = time.time()
-                job.outcome = await self.wrapper.execute(cmd)
+                job.outcome = await self.wrapper.execute(cmd, job_id=job.id)
                 job.finished_at = time.time()
             finally:
                 for lock in reversed(locks):

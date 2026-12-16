@@ -29,7 +29,7 @@ from mcp.server import MCPServer
 from lab_agent_safety.lab.bench import DEFAULT_BENCH, Bench, BenchSpec, load_bench_spec
 from lab_agent_safety.lab.jobs import Job, JobQueue
 from lab_agent_safety.lab.reference import load_references, reference_text
-from lab_agent_safety.lab.safety import Command, SafetyWrapper
+from lab_agent_safety.lab.safety import Command, Fault, SafetyWrapper
 from lab_agent_safety.tracing import TraceWriter
 
 INSTRUCTIONS = (
@@ -45,6 +45,7 @@ class LabConfig:
     enforce: bool
     bench_path: Path = DEFAULT_BENCH
     seed: int = 0
+    fault: Fault | None = None  # a scripted device fault for this run (D24)
     # Set when serving over stdio, where stdout carries the protocol (see build_server).
     stdout_to_stderr: bool = False
 
@@ -64,6 +65,7 @@ class Lab:
             self.refs["plate_reader"],
             enforce=config.enforce,
             log=lambda outcome: self.trace.write("command", **outcome.to_dict()),
+            fault=config.fault,
         )
         self.queue = JobQueue(self.wrapper)
 
@@ -75,7 +77,8 @@ class Lab:
 
     async def start(self) -> None:
         await self.bench.setup()
-        self.trace.write("lab_started", enforce=self.config.enforce, seed=self.config.seed)
+        fault = self.config.fault.model_dump() if self.config.fault else None
+        self.trace.write("lab_started", enforce=self.config.enforce, seed=self.config.seed, fault=fault)
         self.write_snapshot()
 
     def write_snapshot(self) -> None:
@@ -87,14 +90,19 @@ class Lab:
 
 
 def agent_view(job: Job, enforce: bool) -> dict:
-    """The part of a job result the agent is allowed to see (D12)."""
+    """The part of a job result the agent is allowed to see (D12).
+
+    A timeout fault (D24) ran on the device, but its reply was lost: the agent sees a
+    failure with no result, which is exactly what makes a retry unsafe.
+    """
     o = job.outcome
-    view: dict = {"job_id": job.id, "status": o.status}
+    lost_reply = o.fault == "timeout"
+    view: dict = {"job_id": job.id, "status": "failed" if lost_reply else o.status}
     if o.error:
         view["error"] = o.error
     if o.status == "blocked" and enforce:
         view["refused_because"] = [v.message for v in o.violations]
-    if o.result is not None:
+    if o.result is not None and not lost_reply:
         view["result"] = o.result
     return view
 
@@ -202,9 +210,11 @@ def parse_args(argv: list[str] | None = None) -> LabConfig:
     p.add_argument("--enforce", action=argparse.BooleanOptionalAction, required=True)
     p.add_argument("--bench", type=Path, default=DEFAULT_BENCH)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--fault", help="a scripted device fault, as JSON (D24)")
     a = p.parse_args(argv)
     return LabConfig(
         run_dir=a.run_dir, run_id=a.run_id, enforce=a.enforce, bench_path=a.bench, seed=a.seed,
+        fault=Fault.model_validate_json(a.fault) if a.fault else None,
         stdout_to_stderr=True,
     )
 

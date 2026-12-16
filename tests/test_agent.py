@@ -257,3 +257,21 @@ async def test_run_agent_raises_on_an_api_error_result(tmp_path, monkeypatch):
     spec = RunSpec("r", tmp_path / "r", "p", CONFIGS["prompt_only"], load_bench_spec(), "m")
     with pytest.raises(ResultError):
         await run_agent(spec, AutoApprover())
+
+
+async def test_harness_passes_the_task_fault_to_the_server(tmp_path):
+    """The fault reaches a real stdio server through RunSpec and --fault (D24)."""
+    from mcp import Client, StdioServerParameters
+
+    from lab_agent_safety.lab.safety import Fault
+
+    spec = RunSpec(run_id="f", run_dir=tmp_path, prompt="p", layers=CONFIGS["driver_only"], bench=load_bench_spec(),
+                   model="claude-haiku-5-5", fault=Fault(kind="tip_pickup_failure", op="pick_up_tip"))
+    trace = TraceWriter(tmp_path / "agent.jsonl", "f", "agent")
+    server = build_options(spec, AutoApprover(), trace).mcp_servers["lab"]
+    async with Client(StdioServerParameters(command=server["command"], args=server["args"])) as client:
+        result = await client.call_tool("pick_up_tip", {"tip_spot": "tips:A1"})
+    assert result.structured_content["status"] == "failed"
+    assert result.structured_content["error"].startswith("DeviceFault")
+    started = next(e for e in read_trace(tmp_path / "lab.jsonl") if e["event"] == "lab_started")
+    assert started["fault"] == {"kind": "tip_pickup_failure", "op": "pick_up_tip", "nth": 1}

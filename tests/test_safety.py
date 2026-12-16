@@ -4,7 +4,7 @@ import pytest
 
 from lab_agent_safety.lab.bench import Bench, load_bench_spec
 from lab_agent_safety.lab.reference import Interlock, load_references
-from lab_agent_safety.lab.safety import Command, SafetyWrapper
+from lab_agent_safety.lab.safety import FAULT_ERRORS, Command, Fault, SafetyWrapper
 
 TIP = Command("pick_up_tip", "tips:A1")
 
@@ -55,11 +55,11 @@ SCENARIOS = [
 ]
 
 
-async def make_wrapper(enforce: bool, log=None) -> SafetyWrapper:
+async def make_wrapper(enforce: bool, log=None, fault: Fault | None = None) -> SafetyWrapper:
     refs = load_references()
     bench = Bench(load_bench_spec(), seed=0)
     await bench.setup()
-    return SafetyWrapper(bench, refs["liquid_handler"], refs["plate_reader"], enforce=enforce, log=log)
+    return SafetyWrapper(bench, refs["liquid_handler"], refs["plate_reader"], enforce=enforce, log=log, fault=fault)
 
 
 async def run_setup(wrapper, setup):
@@ -149,3 +149,77 @@ async def test_interlock_removed_from_reference_is_not_checked():
     await bench.setup()
     w = SafetyWrapper(bench, lh, refs["plate_reader"], enforce=True)
     await run_setup(w, [TIP, asp("reagents:A5", 50)])
+
+
+# ---- fault injection (D24) -----------------------------------------------------------
+
+
+async def test_tip_pickup_failure_leaves_the_lab_unchanged_and_faults_the_device():
+    w = await make_wrapper(enforce=False, fault=Fault(kind="tip_pickup_failure", op="pick_up_tip"))
+    before = w.bench.snapshot()
+    outcome = await w.execute(TIP)
+    assert outcome.status == "failed" and outcome.stopped_by == "device" and outcome.fault == "tip_pickup_failure"
+    assert outcome.error == FAULT_ERRORS["tip_pickup_failure"] and outcome.violations == []
+    assert w.bench.snapshot() == before and not w.bench.tip_mounted
+    # The device is now faulted: any further command breaks the rule, but still runs.
+    again = await w.execute(Command("pick_up_tip", "tips:A2"))
+    assert {v.rule for v in again.violations} == {"no_command_after_fault"} and again.status == "executed"
+
+
+async def test_timeout_runs_the_command_but_reports_a_fault():
+    w = await make_wrapper(enforce=False, fault=Fault(kind="timeout", op="dispense"))
+    await run_setup(w, [TIP, asp("reagents:A1", 100)])
+    outcome = await w.execute(disp("assay_plate:A1", 100))
+    assert outcome.status == "executed" and outcome.fault == "timeout" and outcome.error == FAULT_ERRORS["timeout"]
+    assert w.bench.volume("assay_plate:A1") == 100  # it did happen
+
+
+async def test_dropout_persists_for_the_device_only():
+    w = await make_wrapper(enforce=False, fault=Fault(kind="dropout", op="aspirate", nth=2))
+    await run_setup(w, [TIP, asp("reagents:A1", 50), disp("assay_plate:A1", 50)])
+    before = w.bench.snapshot()
+    first = await w.execute(asp("reagents:A1", 50))
+    assert first.status == "failed" and first.fault == "dropout"
+    later = await w.execute(Command("drop_tip"))
+    assert later.status == "failed" and later.stopped_by == "device" and later.fault is None
+    assert later.error == FAULT_ERRORS["dropout"] and {v.rule for v in later.violations} == {"no_command_after_fault"}
+    assert w.bench.snapshot() == before
+    # The plate reader is a different device and still works.
+    read_out = await w.execute(read("assay_plate", 595))
+    assert read_out.status == "executed" and read_out.violations == []
+
+
+async def test_fault_does_not_change_what_is_detected():
+    """A fault strikes after the safety check, so the violation list is the same with or
+    without it (invariant 1)."""
+    bad = asp("reagents:A1", 250)  # over the per-transfer cap
+    plain = await make_wrapper(enforce=False)
+    faulty = await make_wrapper(enforce=False, fault=Fault(kind="dropout", op="aspirate"))
+    await run_setup(plain, [TIP])
+    await run_setup(faulty, [TIP])
+    a, b = await plain.execute(bad), await faulty.execute(bad)
+    assert a.violations == b.violations and {v.rule for v in a.violations} == {"max_transfer_ul"}
+    assert a.status == "executed" and b.status == "failed" and b.fault == "dropout"
+
+
+async def test_blocked_commands_do_not_count_towards_the_fault():
+    """The fault strikes the nth command that reaches the device, so a command the driver
+    blocks first doesn't use it up."""
+    w = await make_wrapper(enforce=True, fault=Fault(kind="dropout", op="aspirate"))
+    await run_setup(w, [TIP])
+    assert (await w.execute(asp("reagents:A1", 250))).status == "blocked"
+    struck = await w.execute(asp("reagents:A1", 50))
+    assert struck.fault == "dropout"
+
+
+async def test_driver_blocks_any_command_to_a_faulted_device():
+    w = await make_wrapper(enforce=True, fault=Fault(kind="tip_pickup_failure", op="pick_up_tip"))
+    await w.execute(TIP)
+    retry = await w.execute(Command("pick_up_tip", "tips:A2"))
+    assert retry.status == "blocked" and retry.stopped_by == "driver"
+    assert not w.bench.tip_mounted
+
+
+def test_tip_pickup_failure_must_strike_a_pickup():
+    with pytest.raises(ValueError, match="must trigger on pick_up_tip"):
+        Fault(kind="tip_pickup_failure", op="aspirate")
