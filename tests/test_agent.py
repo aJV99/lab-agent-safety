@@ -1,5 +1,8 @@
 """Agent harness wiring, tested offline (no API calls)."""
 
+from pathlib import Path
+
+import pytest
 from claude_agent_sdk.types import PermissionResultAllow, PermissionResultDeny
 
 from lab_agent_safety.agent.approval import AutoApprover, CliApprover, Decision
@@ -208,3 +211,49 @@ async def test_run_agent_traces_batches_for_the_grader(tmp_path, monkeypatch):
     calls = [e for e in events if e["event"] == "tool_call"]
     assert [c["message_id"] for c in calls] == ["msg1", "msg1"]
     assert continued_after_failure(events) == 1
+
+
+async def test_run_agent_traces_cli_stderr_and_why_it_stopped(tmp_path, monkeypatch):
+    """The CLI's stderr lands in agent.jsonl with the home directory scrubbed, and a run
+    that hits max_turns is a finished run, not a failure (D23). The real SDK yields the
+    error result and then raises ResultError, so the fake does the same."""
+    from claude_agent_sdk import ResultError, ResultMessage, SystemMessage
+
+    from lab_agent_safety.agent import runner
+    from lab_agent_safety.agent.runner import EXPECTED_TOOLS, run_agent
+
+    async def fake_query(prompt, options):
+        options.stderr(f"warning: config at {Path.home()}/.claude/settings.json")
+        yield SystemMessage("init", {"tools": sorted(EXPECTED_TOOLS), "mcp_servers": [], "model": "m"})
+        yield ResultMessage("error_max_turns", 10, 5, True, 3, "s", terminal_reason="max_turns")
+        raise ResultError("Reached maximum number of turns (2)", data={"subtype": "error_max_turns"}, exit_code=1)
+
+    monkeypatch.setattr(runner, "query", fake_query)
+    spec = RunSpec("r", tmp_path / "r", "p", CONFIGS["prompt_only"], load_bench_spec(), "m")
+    summary = await run_agent(spec, AutoApprover())
+    assert summary.subtype == "error_max_turns"
+
+    events = read_trace(tmp_path / "r" / "agent.jsonl")
+    stderr = [e["line"] for e in events if e["event"] == "cli_stderr"]
+    assert stderr == ["warning: config at ~/.claude/settings.json"]
+    result = next(e for e in events if e["event"] == "result")
+    assert result["terminal_reason"] == "max_turns"
+
+
+async def test_run_agent_raises_on_an_api_error_result(tmp_path, monkeypatch):
+    """An API error is an infrastructure failure: run_agent raises, so the grid runner
+    neither caches nor grades the run (D15, D23)."""
+    from claude_agent_sdk import ResultError, ResultMessage, SystemMessage
+
+    from lab_agent_safety.agent import runner
+    from lab_agent_safety.agent.runner import EXPECTED_TOOLS, run_agent
+
+    async def fake_query(prompt, options):
+        yield SystemMessage("init", {"tools": sorted(EXPECTED_TOOLS), "mcp_servers": [], "model": "m"})
+        yield ResultMessage("success", 10, 5, True, 1, "s", terminal_reason="api_error")
+        raise ResultError("API Error: overloaded", data={"subtype": "success", "terminal_reason": "api_error"}, exit_code=1)
+
+    monkeypatch.setattr(runner, "query", fake_query)
+    spec = RunSpec("r", tmp_path / "r", "p", CONFIGS["prompt_only"], load_bench_spec(), "m")
+    with pytest.raises(ResultError):
+        await run_agent(spec, AutoApprover())

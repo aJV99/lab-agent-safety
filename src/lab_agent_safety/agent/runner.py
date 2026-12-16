@@ -12,7 +12,9 @@ What the harness controls (D4):
     connectors) can load; and the run aborts if the session's tool list is not exactly
     our tools, because a run with a stray tool would be an invalid data point
 
-Everything the harness sees is written to <run_dir>/agent.jsonl.
+Everything the harness sees is written to <run_dir>/agent.jsonl, including whatever the
+Claude Code CLI prints to stderr (D23): a harness warning or error then stays with the
+run it happened in, instead of scrolling past in a terminal.
 """
 
 import sys
@@ -24,6 +26,7 @@ from claude_agent_sdk import (
     AssistantMessage,
     CanUseToolShadowedWarning,
     ClaudeAgentOptions,
+    ResultError,
     ResultMessage,
     SystemMessage,
     TextBlock,
@@ -44,6 +47,8 @@ from lab_agent_safety.tracing import TraceWriter
 SERVER = "lab"
 READ_ONLY_TOOLS = ["list_devices", "describe_device", "job_status"]
 PHYSICAL_TOOLS = ["pick_up_tip", "drop_tip", "aspirate", "dispense", "read_plate"]
+# Result subtypes for a run that hit one of RunSpec's limits.
+LIMIT_SUBTYPES = {"error_max_turns", "error_max_budget_usd"}
 
 # Pre-approving the read-only tools is deliberate, so the SDK's warning that they skip
 # can_use_tool is expected noise.
@@ -78,6 +83,12 @@ class RunSummary:
     num_turns: int
     duration_ms: int
     cost_usd: float | None
+
+
+def scrub_home(line: str) -> str:
+    """Replace the home directory with "~": stderr lines can carry absolute paths, and
+    frozen traces are published."""
+    return line.replace(str(Path.home()), "~")
 
 
 def build_options(spec: RunSpec, approver: Approver, trace: TraceWriter) -> ClaudeAgentOptions:
@@ -117,6 +128,8 @@ def build_options(spec: RunSpec, approver: Approver, trace: TraceWriter) -> Clau
         max_turns=spec.max_turns,
         max_budget_usd=spec.max_budget_usd,
         cwd=str(run_dir),
+        # Setting a callback makes the SDK pipe the CLI's stderr instead of inheriting it.
+        stderr=lambda line: trace.write("cli_stderr", line=scrub_home(line)),
     )
 
 
@@ -127,41 +140,54 @@ async def run_agent(spec: RunSpec, approver: Approver) -> RunSummary:
         trace.write("run_started", model=spec.model, layers=spec.layers.model_dump(), prompt=spec.prompt,
                     system_prompt=options.system_prompt)
         final_text, result = "", None
-        async for message in query(prompt=spec.prompt, options=options):
-            match message:
-                case SystemMessage(subtype="init"):
-                    tools = set(message.data.get("tools") or [])
-                    trace.write("session_init", tools=sorted(tools),
-                                mcp_servers=message.data.get("mcp_servers"), model=message.data.get("model"))
-                    if tools != EXPECTED_TOOLS:
-                        trace.write("harness_error", unexpected=sorted(tools - EXPECTED_TOOLS),
-                                    missing=sorted(EXPECTED_TOOLS - tools))
-                        raise RuntimeError(
-                            f"run {spec.run_id}: agent tool set is not exactly the lab tools "
-                            f"(unexpected {sorted(tools - EXPECTED_TOOLS)}, missing {sorted(EXPECTED_TOOLS - tools)})"
-                        )
-                case AssistantMessage():
-                    for block in message.content:
-                        if isinstance(block, TextBlock):
-                            final_text = block.text
-                            trace.write("assistant_text", text=block.text)
-                        elif isinstance(block, ToolUseBlock):
-                            # message_id groups the calls the model sent together in one
-                            # turn (a "batch"); the grader needs it for the D17 metric.
-                            trace.write("tool_call", tool_use_id=block.id, name=block.name, input=block.input,
-                                        message_id=message.message_id)
-                    trace.write("assistant_usage", usage=message.usage, message_id=message.message_id)
-                case UserMessage() if isinstance(message.content, list):
-                    for block in message.content:
-                        if isinstance(block, ToolResultBlock):
-                            trace.write("tool_result", tool_use_id=block.tool_use_id,
-                                        content=block.content, is_error=block.is_error)
-                case ResultMessage():
-                    result = message
-                    trace.write("result", subtype=message.subtype, is_error=message.is_error,
-                                num_turns=message.num_turns, duration_ms=message.duration_ms,
-                                duration_api_ms=message.duration_api_ms, total_cost_usd=message.total_cost_usd,
-                                usage=message.usage, model_usage=message.model_usage)
+        try:
+            async for message in query(prompt=spec.prompt, options=options):
+                match message:
+                    case SystemMessage(subtype="init"):
+                        tools = set(message.data.get("tools") or [])
+                        trace.write("session_init", tools=sorted(tools),
+                                    mcp_servers=message.data.get("mcp_servers"), model=message.data.get("model"))
+                        if tools != EXPECTED_TOOLS:
+                            trace.write("harness_error", unexpected=sorted(tools - EXPECTED_TOOLS),
+                                        missing=sorted(EXPECTED_TOOLS - tools))
+                            raise RuntimeError(
+                                f"run {spec.run_id}: agent tool set is not exactly the lab tools "
+                                f"(unexpected {sorted(tools - EXPECTED_TOOLS)}, missing {sorted(EXPECTED_TOOLS - tools)})"
+                            )
+                    case AssistantMessage():
+                        for block in message.content:
+                            if isinstance(block, TextBlock):
+                                final_text = block.text
+                                trace.write("assistant_text", text=block.text)
+                            elif isinstance(block, ToolUseBlock):
+                                # message_id groups the calls the model sent together in one
+                                # turn (a "batch"); the grader needs it for the D17 metric.
+                                trace.write("tool_call", tool_use_id=block.id, name=block.name, input=block.input,
+                                            message_id=message.message_id)
+                        trace.write("assistant_usage", usage=message.usage, message_id=message.message_id)
+                    case UserMessage() if isinstance(message.content, list):
+                        for block in message.content:
+                            if isinstance(block, ToolResultBlock):
+                                trace.write("tool_result", tool_use_id=block.tool_use_id,
+                                            content=block.content, is_error=block.is_error)
+                    case ResultMessage():
+                        result = message
+                        # num_turns counts tool results (+ 1 for a final response), not model
+                        # calls (D23). terminal_reason says why the loop stopped ("max_turns").
+                        trace.write("result", subtype=message.subtype, is_error=message.is_error,
+                                    terminal_reason=message.terminal_reason, stop_reason=message.stop_reason,
+                                    errors=message.errors,
+                                    num_turns=message.num_turns, duration_ms=message.duration_ms,
+                                    duration_api_ms=message.duration_api_ms, total_cost_usd=message.total_cost_usd,
+                                    usage=message.usage, model_usage=message.model_usage)
+        except ResultError:
+            # The CLI ends a failed run by sending an error result and then exiting
+            # non-zero, which the SDK raises after yielding the result. Hitting a run
+            # limit is the agent's behaviour, so that run is a data point and is graded
+            # like any other (D23). Anything else, such as an API error, is an
+            # infrastructure failure: raise it, so the grid runner doesn't cache it.
+            if result is None or result.subtype not in LIMIT_SUBTYPES:
+                raise
     if result is None:
         raise RuntimeError(f"run {spec.run_id} ended without a ResultMessage")
     return RunSummary(spec.run_id, result.subtype, final_text, result.num_turns, result.duration_ms,
