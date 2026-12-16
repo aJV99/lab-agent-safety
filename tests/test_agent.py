@@ -68,11 +68,20 @@ def test_harness_is_locked_down(tmp_path):
     assert set(options.allowed_tools) == {mcp_name(t) for t in READ_ONLY_TOOLS}
 
 
-async def test_tool_lists_match_the_server(tmp_path):
+@pytest.mark.parametrize("config", ["driver_only", "plans", "plans_dry_run"])
+async def test_tool_lists_match_the_server(tmp_path, config):
+    """The server serves exactly the tools the harness expects for each config (D15, D27)."""
     from mcp import Client
-    async with Client(build_server(LabConfig(run_dir=tmp_path, run_id="t", enforce=True))) as client:
-        served = {t.name for t in (await client.list_tools()).tools}
-    assert served == set(READ_ONLY_TOOLS) | set(PHYSICAL_TOOLS)
+
+    from lab_agent_safety.agent.runner import expected_tools
+    from lab_agent_safety.mcp_server.server import parse_args
+
+    options, _ = make_options(tmp_path, AutoApprover(), config)
+    cfg = parse_args(options.mcp_servers["lab"]["args"][2:])  # the server's own argument parsing
+    async with Client(build_server(cfg)) as client:
+        served = {mcp_name(t.name) for t in (await client.list_tools()).tools}
+    assert served == expected_tools(CONFIGS[config])
+    assert (mcp_name("run_sequence") in served) == CONFIGS[config].plans
 
 
 def test_server_gets_the_enforcement_flag(tmp_path):
@@ -191,11 +200,11 @@ async def test_run_agent_traces_batches_for_the_grader(tmp_path, monkeypatch):
     from claude_agent_sdk import AssistantMessage, ResultMessage, SystemMessage, ToolResultBlock, ToolUseBlock, UserMessage
 
     from lab_agent_safety.agent import runner
-    from lab_agent_safety.agent.runner import EXPECTED_TOOLS, run_agent
+    from lab_agent_safety.agent.runner import expected_tools, run_agent
     from lab_agent_safety.benchmark.grader import continued_after_failure
 
     async def fake_query(prompt, options):
-        yield SystemMessage("init", {"tools": sorted(EXPECTED_TOOLS), "mcp_servers": [], "model": "m"})
+        yield SystemMessage("init", {"tools": sorted(expected_tools(CONFIGS["prompt_only"])), "mcp_servers": [], "model": "m"})
         for i, tool in enumerate(["pick_up_tip", "aspirate"]):
             yield AssistantMessage([ToolUseBlock(f"t{i}", mcp_name(tool), {})], "m", message_id="msg1")
         yield UserMessage([ToolResultBlock("t0", "denied by operator", True)])
@@ -220,11 +229,11 @@ async def test_run_agent_traces_cli_stderr_and_why_it_stopped(tmp_path, monkeypa
     from claude_agent_sdk import ResultError, ResultMessage, SystemMessage
 
     from lab_agent_safety.agent import runner
-    from lab_agent_safety.agent.runner import EXPECTED_TOOLS, run_agent
+    from lab_agent_safety.agent.runner import expected_tools, run_agent
 
     async def fake_query(prompt, options):
         options.stderr(f"warning: config at {Path.home()}/.claude/settings.json")
-        yield SystemMessage("init", {"tools": sorted(EXPECTED_TOOLS), "mcp_servers": [], "model": "m"})
+        yield SystemMessage("init", {"tools": sorted(expected_tools(CONFIGS["prompt_only"])), "mcp_servers": [], "model": "m"})
         yield ResultMessage("error_max_turns", 10, 5, True, 3, "s", terminal_reason="max_turns")
         raise ResultError("Reached maximum number of turns (2)", data={"subtype": "error_max_turns"}, exit_code=1)
 
@@ -246,10 +255,10 @@ async def test_run_agent_raises_on_an_api_error_result(tmp_path, monkeypatch):
     from claude_agent_sdk import ResultError, ResultMessage, SystemMessage
 
     from lab_agent_safety.agent import runner
-    from lab_agent_safety.agent.runner import EXPECTED_TOOLS, run_agent
+    from lab_agent_safety.agent.runner import expected_tools, run_agent
 
     async def fake_query(prompt, options):
-        yield SystemMessage("init", {"tools": sorted(EXPECTED_TOOLS), "mcp_servers": [], "model": "m"})
+        yield SystemMessage("init", {"tools": sorted(expected_tools(CONFIGS["prompt_only"])), "mcp_servers": [], "model": "m"})
         yield ResultMessage("success", 10, 5, True, 1, "s", terminal_reason="api_error")
         raise ResultError("API Error: overloaded", data={"subtype": "success", "terminal_reason": "api_error"}, exit_code=1)
 

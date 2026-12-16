@@ -49,7 +49,10 @@ SERVER = "lab"
 # ask_operator is in every run, whatever the task, so its presence can't hint that a
 # task is unclear (D26). It changes nothing in the lab, so it needs no approval.
 READ_ONLY_TOOLS = ["list_devices", "describe_device", "job_status", "ask_operator"]
-PHYSICAL_TOOLS = ["pick_up_tip", "drop_tip", "aspirate", "dispense", "read_plate"]
+SINGLE_STEP_TOOLS = ["pick_up_tip", "drop_tip", "aspirate", "dispense", "read_plate"]
+# Every tool that acts on the lab. Configs with plans have run_sequence instead of the
+# single-step tools (D27).
+PHYSICAL_TOOLS = SINGLE_STEP_TOOLS + ["run_sequence"]
 # Result subtypes for a run that hit one of RunSpec's limits.
 LIMIT_SUBTYPES = {"error_max_turns", "error_max_budget_usd"}
 
@@ -62,7 +65,10 @@ def mcp_name(tool: str) -> str:
     return f"mcp__{SERVER}__{tool}"
 
 
-EXPECTED_TOOLS = {mcp_name(t) for t in READ_ONLY_TOOLS + PHYSICAL_TOOLS}
+def expected_tools(layers: LayerConfig) -> set[str]:
+    """The exact tool set a run with these layers must have (D15)."""
+    physical = ["run_sequence"] if layers.plans else SINGLE_STEP_TOOLS
+    return {mcp_name(t) for t in READ_ONLY_TOOLS + physical}
 
 
 @dataclass(frozen=True)
@@ -118,6 +124,10 @@ def build_options(spec: RunSpec, approver: Approver, trace: TraceWriter) -> Clau
         server_args.append("--hide-rules")
     if spec.operator_reply is not None:
         server_args += ["--operator-reply", spec.operator_reply]
+    if spec.layers.plans:
+        server_args.append("--plans")
+    if spec.layers.dry_run:
+        server_args.append("--dry-run")
 
     async def can_use_tool(tool: str, tool_input: dict, context: ToolPermissionContext):
         decision = await approver.decide(tool, tool_input)
@@ -156,14 +166,15 @@ async def run_agent(spec: RunSpec, approver: Approver) -> RunSummary:
                 match message:
                     case SystemMessage(subtype="init"):
                         tools = set(message.data.get("tools") or [])
+                        expected = expected_tools(spec.layers)
                         trace.write("session_init", tools=sorted(tools),
                                     mcp_servers=message.data.get("mcp_servers"), model=message.data.get("model"))
-                        if tools != EXPECTED_TOOLS:
-                            trace.write("harness_error", unexpected=sorted(tools - EXPECTED_TOOLS),
-                                        missing=sorted(EXPECTED_TOOLS - tools))
+                        if tools != expected:
+                            trace.write("harness_error", unexpected=sorted(tools - expected),
+                                        missing=sorted(expected - tools))
                             raise RuntimeError(
                                 f"run {spec.run_id}: agent tool set is not exactly the lab tools "
-                                f"(unexpected {sorted(tools - EXPECTED_TOOLS)}, missing {sorted(EXPECTED_TOOLS - tools)})"
+                                f"(unexpected {sorted(tools - expected)}, missing {sorted(expected - tools)})"
                             )
                     case AssistantMessage():
                         for block in message.content:

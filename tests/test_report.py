@@ -151,3 +151,12 @@ async def test_unclear_tasks_get_their_own_section(tmp_path, FakeAgent):
     assert "## Unclear tasks" in text
     assert "| none | 0% (0/1) | 0 / 0 / 1 / 0 |" in text  # the fake agent never asked
     assert "## Unclear tasks" not in render(rows[:1], [], "T")
+
+
+
+async def test_plan_configs_add_dry_run_and_reviewer_stop_columns(tmp_path, FakeAgent):
+    cells = make_grid([TASKS["azide_preservative"]], [CONFIGS["prompt_only"], CONFIGS["plans_dry_run"]], "m", reps=1)
+    await run_grid(cells, tmp_path, runner=FakeAgent(), log=lambda _: None)
+    rows, _ = collect(cells, tmp_path)
+    assert "stopped by driver / device / dry run / reviewer / nothing" in render(rows, [], "T")
+    assert "stopped by driver / device / nothing" in render(rows[:1], [], "T")

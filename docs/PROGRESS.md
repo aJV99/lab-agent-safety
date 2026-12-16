@@ -32,14 +32,14 @@
 - [x] Hidden-rules configurations `none_hidden` and `driver_hidden` (D25)
 - [x] `ask_operator` tool, unclear-task grading and 3 unclear tasks (D26)
 - [ ] About 30 tasks: normal, unclear, dangerous, fault-injected
-- [ ] Dry-run layer (shadow simulator)
+- [x] Plan execution (`run_sequence`), the plans-only baseline, and the dry-run layer on a shadow lab (D27)
 - [ ] Reviewer layer
 - [ ] Full config grid, agent skill, CI subset
 - [ ] Paid runs: full grid on claude-haiku-5-5, key configs on claude-sonnet-5-5
 
 ## What actually works
 
-All of the following is covered by the test suite (201 tests, `uv run pytest`):
+All of the following is covered by the test suite (210 tests, `uv run pytest`):
 
 - A simulated bench on PyLabRobot 0.2.2: liquid handler, 300 uL tips, a 6-well reagent reservoir, a 96-well assay plate, and a plate reader, with PLR volume and tip tracking on.
 - Two device reference files (YAML) validated by strict pydantic models. A misspelt or contradictory limit fails at load time.

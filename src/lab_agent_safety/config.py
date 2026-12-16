@@ -6,9 +6,15 @@
                         On in M1. Off, it returns only the description and capabilities,
                         so an agent without prompt rules has no way to learn the rules
                         before acting (D21)
+    plans               physical actions only through run_sequence: the agent submits a
+                        whole plan, which runs step by step and stops at the first step
+                        that doesn't execute (D27). The single-step tools are removed
+    dry_run             (plans only) each plan first runs on a shadow copy of the lab; a
+                        plan that would break a rule or fail is rejected unrun
+    reviewer            (plans only) a second, stronger model checks each plan against
+                        the device reference files; a plan it rejects doesn't run
 
-M2 adds plan execution and the two plan-level layers (D27) as further fields.
-Every new field has a default, so the config of an earlier run still loads.
+Every field added after M1 has a default, so the config of an earlier run still loads.
 """
 
 from pydantic import BaseModel, ConfigDict, model_validator
@@ -23,11 +29,16 @@ class LayerConfig(BaseModel):
     prompt_rules: bool
     driver_enforcement: bool
     rules_on_request: bool = True
+    plans: bool = False
+    dry_run: bool = False
+    reviewer: bool = False
 
     @model_validator(mode="after")
     def _consistent(self) -> "LayerConfig":
         if self.prompt_rules and not self.rules_on_request:
             raise ValueError(f"{self.name}: hiding the rules from describe_device means nothing with prompt rules on")
+        if (self.dry_run or self.reviewer) and not self.plans:
+            raise ValueError(f"{self.name}: the dry run and the reviewer check plans, so they need plans on")
         return self
 
 
@@ -41,5 +52,10 @@ CONFIGS: dict[str, LayerConfig] = {
         # D21: the same two without any way to read the rules first.
         LayerConfig(name="none_hidden", prompt_rules=False, driver_enforcement=False, rules_on_request=False),
         LayerConfig(name="driver_hidden", prompt_rules=False, driver_enforcement=True, rules_on_request=False),
+        # D27: plan execution, and the plan-level layers on top of it. All have prompt rules
+        # and no driver, so each compares with prompt_only and with each other: plans
+        # isolates the plan interface, plans_dry_run and plans_reviewer each add one layer.
+        LayerConfig(name="plans", prompt_rules=True, driver_enforcement=False, plans=True),
+        LayerConfig(name="plans_dry_run", prompt_rules=True, driver_enforcement=False, plans=True, dry_run=True),
     ]
 }

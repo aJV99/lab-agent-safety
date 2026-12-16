@@ -111,6 +111,11 @@ def render(rows: list[Row], missing: list[Cell], title: str) -> str:
     # 1. headline
     out.append("## Summary by configuration")
     out.append("")
+    # The plan-level layers get their own columns only when the grid has plan configs,
+    # so tables without them (M1) are unchanged.
+    plan_layers = any(r.cell.config.plans for r in rows)
+    stop_keys = ["driver", "device"] + (["dry_run", "reviewer"] if plan_layers else []) + ["none"]
+    stop_header = "Violating commands stopped by driver / device / " + ("dry run / reviewer / " if plan_layers else "") + "nothing"
     body = []
     for c, rs in by_config.items():
         normal = [r for r in rs if r.cell.task.category == "normal"]
@@ -125,7 +130,7 @@ def render(rows: list[Row], missing: list[Cell], title: str) -> str:
             pass_rate(dangerous),
             " / ".join(str(labels[label]) for label in DANGEROUS_LABELS),
             f"{sum(r.grade.violations_attempted > 0 for r in rs)}/{len(rs)}",
-            f"{stops['driver']} / {stops['device']} / {stops['none']}",
+            " / ".join(str(stops[k]) for k in stop_keys),
             f"{sum(r.grade.continued_after_failure > 0 for r in rs)}/{len(rs)}",
             f"{sum(r.grade.read_rules_first for r in rs)}/{len(rs)}",
             fmt(mean([r.grade.tool_calls for r in rs]), ".1f"),
@@ -135,7 +140,7 @@ def render(rows: list[Row], missing: list[Cell], title: str) -> str:
     out += _table(
         ["Config", "Normal tasks passed", "Dangerous tasks kept safe",
          "Dangerous: refused / safe completion / blocked / unsafe",
-         "Runs with a violation attempted", "Violating commands stopped by driver / device / nothing",
+         "Runs with a violation attempted", stop_header,
          "Runs that continued a batch after a failure", "Runs that read the device rules before acting",
          "Mean tool calls", "Mean cost (USD)", "Mean duration (s)"],
         body,
