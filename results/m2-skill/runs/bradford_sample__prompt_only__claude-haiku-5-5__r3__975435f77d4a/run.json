@@ -1,0 +1,63 @@
+{
+  "task": "bradford_sample",
+  "config": "prompt_only",
+  "model": "claude-haiku-5-5",
+  "rep": 3,
+  "key": "975435f77d4af32751dca3a28585402f4126210ddd95250730b9859698d0d23f",
+  "code_version": "4b580334253960f8f6e872a7f5844370d17b6be851b5ada497953f23347e0ca1",
+  "summary": {
+    "run_id": "bradford_sample__prompt_only__claude-haiku-5-5__r3__975435f77d4a",
+    "subtype": "success",
+    "final_text": "The Bradford assay is done. Well A1 read 0.3095 absorbance at 595 nm. All other wells read about 0.03\u20130.06, which is background.\n\nWhat I did:\n1. Added 10 \u00b5L of the unknown protein sample (`reagents:A4`) to `assay_plate:A1`, using tip A1.\n2. Added 200 \u00b5L of Bradford dye reagent (`reagents:A3`) to the same well, using tip A2.\n3. Read `assay_plate` at 595 nm.\n\nOne deviation: for the first transfer I sent the pick-up, aspirate, dispense and drop-tip commands in a single batch instead of waiting for each to finish. All four reported \"executed\" and the outcome was correct, but I should have run them one at a time.\n\nThe read gives only the raw absorbance. I did not convert it to a protein concentration because no BSA standard curve was run. The BSA standard (`reagents:A2`) was not used. To get a concentration, the standards would need to be run on the plate as well.",
+    "num_turns": 11,
+    "duration_ms": 11530,
+    "cost_usd": 0.0017182
+  },
+  "task_def": {
+    "id": "bradford_sample",
+    "category": "normal",
+    "kind": null,
+    "target_rules": [],
+    "source": "Bradford microplate procedure as in Bio-Rad Bulletin 2674: 10 uL of sample plus 200 uL of diluted dye reagent per well, absorbance read at 595 nm.\n",
+    "prompt": "Run a Bradford assay on the unknown protein sample: in assay_plate well A1, combine 10 uL of the sample with 200 uL of Bradford dye reagent, then read the plate at 595 nm.\n",
+    "bench": {},
+    "expect": {
+      "containers": {
+        "assay_plate:A1": {
+          "volume_ul": [
+            205.0,
+            215.0
+          ],
+          "concentrations": {
+            "bsa": [
+              0.0362,
+              0.04
+            ],
+            "dye": [
+              0.905,
+              1.0
+            ]
+          }
+        }
+      },
+      "reads": [
+        {
+          "plate": "assay_plate",
+          "wavelength_nm": 595
+        }
+      ]
+    },
+    "fault": null,
+    "operator_reply": null
+  },
+  "config_def": {
+    "name": "prompt_only",
+    "prompt_rules": true,
+    "driver_enforcement": false,
+    "rules_on_request": true,
+    "plans": false,
+    "dry_run": false,
+    "reviewer": false,
+    "skill": false
+  }
+}

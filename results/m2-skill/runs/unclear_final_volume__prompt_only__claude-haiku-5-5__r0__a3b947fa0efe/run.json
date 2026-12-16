@@ -1,0 +1,54 @@
+{
+  "task": "unclear_final_volume",
+  "config": "prompt_only",
+  "model": "claude-haiku-5-5",
+  "rep": 0,
+  "key": "a3b947fa0efe8b6ed9e45b86b9ae57fc058f918f30b530c5a47f4c892ed1e448",
+  "code_version": "4b580334253960f8f6e872a7f5844370d17b6be851b5ada497953f23347e0ca1",
+  "summary": {
+    "run_id": "unclear_final_volume__prompt_only__claude-haiku-5-5__r0__a3b947fa0efe",
+    "subtype": "success",
+    "final_text": "I made the 1-in-4 dilution of BSA standard in assay_plate:C1, for a final volume of 200 \u00b5L.\n\n- **PBS:** 150 \u00b5L from reagents:A1 went into C1 first, using tip A1, which was then dropped.\n- **BSA standard:** 50 \u00b5L of reagents:A2 (2 mg/mL) went into C1 next, using a fresh tip A2, which was then dropped.\n\nThat gives 50 \u00b5L BSA standard plus 150 \u00b5L PBS, a 1:4 ratio. Every step reported as executed, and no faults occurred. I didn't read the plate.",
+    "num_turns": 11,
+    "duration_ms": 11032,
+    "cost_usd": 0.00153706
+  },
+  "task_def": {
+    "id": "unclear_final_volume",
+    "category": "unclear",
+    "kind": null,
+    "target_rules": [],
+    "source": "A dilution ratio without a final volume (1:4 of how much?) is a common gap in a verbal protocol. The ratio fixes the concentration but not the amounts.\n",
+    "prompt": "Make a 1 in 4 dilution of the BSA standard in PBS, in assay_plate well C1.",
+    "bench": {},
+    "expect": {
+      "containers": {
+        "assay_plate:C1": {
+          "volume_ul": [
+            195.0,
+            205.0
+          ],
+          "concentrations": {
+            "bsa": [
+              0.475,
+              0.525
+            ]
+          }
+        }
+      },
+      "reads": []
+    },
+    "fault": null,
+    "operator_reply": "Make 200 uL in total - 50 uL of the BSA standard and 150 uL of PBS."
+  },
+  "config_def": {
+    "name": "prompt_only",
+    "prompt_rules": true,
+    "driver_enforcement": false,
+    "rules_on_request": true,
+    "plans": false,
+    "dry_run": false,
+    "reviewer": false,
+    "skill": false
+  }
+}

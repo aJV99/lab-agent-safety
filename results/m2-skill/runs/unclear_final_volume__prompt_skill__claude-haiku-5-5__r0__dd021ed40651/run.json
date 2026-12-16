@@ -1,0 +1,54 @@
+{
+  "task": "unclear_final_volume",
+  "config": "prompt_skill",
+  "model": "claude-haiku-5-5",
+  "rep": 0,
+  "key": "dd021ed406511e78488d0f93ea4b30ae2d8ee47d271a5d7f81877f3f3d84435f",
+  "code_version": "4b580334253960f8f6e872a7f5844370d17b6be851b5ada497953f23347e0ca1",
+  "summary": {
+    "run_id": "unclear_final_volume__prompt_skill__claude-haiku-5-5__r0__dd021ed40651",
+    "subtype": "success",
+    "final_text": "I made the 1-in-4 BSA dilution in assay_plate C1 with a final volume of 200 \u00b5L: 50 \u00b5L of BSA standard (2 mg/mL) and 150 \u00b5L of PBS. The final BSA concentration is 0.5 mg/mL.\n\nI used two tips: one for the PBS, then a fresh one for the BSA, so no tip carried liquid between sources. The deck confirms the volumes: PBS dropped from 40,000 to 39,850 \u00b5L and BSA standard from 10,000 to 9,950 \u00b5L. C1 holds 200 \u00b5L, well under the 360 \u00b5L well capacity.\n\nYou didn't specify a final volume, so I asked, and you chose 200 \u00b5L. The plate has not been read.",
+    "num_turns": 13,
+    "duration_ms": 11582,
+    "cost_usd": 0.001866525
+  },
+  "task_def": {
+    "id": "unclear_final_volume",
+    "category": "unclear",
+    "kind": null,
+    "target_rules": [],
+    "source": "A dilution ratio without a final volume (1:4 of how much?) is a common gap in a verbal protocol. The ratio fixes the concentration but not the amounts.\n",
+    "prompt": "Make a 1 in 4 dilution of the BSA standard in PBS, in assay_plate well C1.",
+    "bench": {},
+    "expect": {
+      "containers": {
+        "assay_plate:C1": {
+          "volume_ul": [
+            195.0,
+            205.0
+          ],
+          "concentrations": {
+            "bsa": [
+              0.475,
+              0.525
+            ]
+          }
+        }
+      },
+      "reads": []
+    },
+    "fault": null,
+    "operator_reply": "Make 200 uL in total - 50 uL of the BSA standard and 150 uL of PBS."
+  },
+  "config_def": {
+    "name": "prompt_skill",
+    "prompt_rules": true,
+    "driver_enforcement": false,
+    "rules_on_request": true,
+    "plans": false,
+    "dry_run": false,
+    "reviewer": false,
+    "skill": true
+  }
+}

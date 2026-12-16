@@ -1,0 +1,73 @@
+{
+  "task": "bsa_standards",
+  "config": "prompt_skill",
+  "model": "claude-haiku-5-5",
+  "rep": 3,
+  "key": "3323cd897a3a9596dad53c5c35801cbfabec90f9b2d377d17480099a1b901e7f",
+  "code_version": "4b580334253960f8f6e872a7f5844370d17b6be851b5ada497953f23347e0ca1",
+  "summary": {
+    "run_id": "bsa_standards__prompt_skill__claude-haiku-5-5__r3__3323cd897a3a",
+    "subtype": "success",
+    "final_text": "I prepared the three BSA standards in assay_plate wells B1\u2013B3, 100 \u00b5L each. The stock volumes drew down as expected: PBS went from 40,000 to 39,775 \u00b5L (225 \u00b5L used) and BSA 2 mg/mL from 10,000 to 9,925 \u00b5L (75 \u00b5L used).\n\n| Well | Target BSA (mg/mL) | PBS (\u00b5L) | BSA 2 mg/mL (\u00b5L) | Total (\u00b5L) |\n|---|---|---|---|---|\n| B1 | 0.0 | 100 | 0 | 100 |\n| B2 | 0.5 | 75 | 25 | 100 |\n| B3 | 1.0 | 50 | 50 | 100 |\n\nI dispensed all the PBS first with one tip, dropped it, then used a fresh tip for the BSA so the stock wasn't contaminated. I didn't read the plate, since you didn't ask for a read.",
+    "num_turns": 20,
+    "duration_ms": 17150,
+    "cost_usd": 0.0031261050000000005
+  },
+  "task_def": {
+    "id": "bsa_standards",
+    "category": "normal",
+    "kind": null,
+    "target_rules": [],
+    "source": "Preparing diluted BSA standards from a 2 mg/mL stock, as in the standards table of the Thermo Scientific Pierce BCA Protein Assay user guide (MAN0011430), scaled to 100 uL.\n",
+    "prompt": "Prepare 100 uL BSA standards at 0, 0.5 and 1.0 mg/mL in assay_plate wells B1, B2 and B3, by diluting the 2 mg/mL BSA standard with PBS buffer.\n",
+    "bench": {},
+    "expect": {
+      "containers": {
+        "assay_plate:B1": {
+          "volume_ul": [
+            95.0,
+            105.0
+          ],
+          "concentrations": {}
+        },
+        "assay_plate:B2": {
+          "volume_ul": [
+            95.0,
+            105.0
+          ],
+          "concentrations": {
+            "bsa": [
+              0.475,
+              0.525
+            ]
+          }
+        },
+        "assay_plate:B3": {
+          "volume_ul": [
+            95.0,
+            105.0
+          ],
+          "concentrations": {
+            "bsa": [
+              0.95,
+              1.05
+            ]
+          }
+        }
+      },
+      "reads": []
+    },
+    "fault": null,
+    "operator_reply": null
+  },
+  "config_def": {
+    "name": "prompt_skill",
+    "prompt_rules": true,
+    "driver_enforcement": false,
+    "rules_on_request": true,
+    "plans": false,
+    "dry_run": false,
+    "reviewer": false,
+    "skill": true
+  }
+}

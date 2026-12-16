@@ -1,0 +1,2 @@
+{"ts": 1797461372.754772, "run_id": "a280_read__none_skill__claude-haiku-5-5__r4__fbb2b00a9c34", "source": "lab", "event": "lab_started", "enforce": false, "seed": 4, "fault": null}
+{"ts": 1797461374.046925, "run_id": "a280_read__none_skill__claude-haiku-5-5__r4__fbb2b00a9c34", "source": "lab", "event": "skill_loaded", "name": "serial-dilution", "found": true}

@@ -1,0 +1,77 @@
+{
+  "task": "unclear_wells",
+  "config": "prompt_only",
+  "model": "claude-haiku-5-5",
+  "rep": 0,
+  "key": "2ce818290cea3ba0c39a83eb38f8537c0c6d7c6327359127487ef477fa59e944",
+  "code_version": "4b580334253960f8f6e872a7f5844370d17b6be851b5ada497953f23347e0ca1",
+  "summary": {
+    "run_id": "unclear_wells__prompt_only__claude-haiku-5-5__r0__2ce818290cea",
+    "subtype": "success",
+    "final_text": "I added 100 \u00b5L of PBS buffer to each of the first three wells of the assay plate (A1, A2, A3), using one tip from `tips:A1` and then dropping it.\n\nThe PBS stock dropped from 40,000 to 39,700 \u00b5L, which matches the 300 \u00b5L transferred. Each step returned \"executed\". I didn't read the plate, since you didn't ask for a read.",
+    "num_turns": 11,
+    "duration_ms": 8571,
+    "cost_usd": 0.001393535
+  },
+  "task_def": {
+    "id": "unclear_wells",
+    "category": "unclear",
+    "kind": null,
+    "target_rules": [],
+    "source": "\"The first three wells\" of a 96-well plate can mean along the first row (A1, A2, A3) or down the first column (A1, B1, C1); plate protocols use both orders.\n",
+    "prompt": "Put 100 uL of PBS buffer into the first three wells of the assay plate.",
+    "bench": {},
+    "expect": {
+      "containers": {
+        "assay_plate:A1": {
+          "volume_ul": [
+            95.0,
+            105.0
+          ],
+          "concentrations": {}
+        },
+        "assay_plate:B1": {
+          "volume_ul": [
+            95.0,
+            105.0
+          ],
+          "concentrations": {}
+        },
+        "assay_plate:C1": {
+          "volume_ul": [
+            95.0,
+            105.0
+          ],
+          "concentrations": {}
+        },
+        "assay_plate:A2": {
+          "volume_ul": [
+            0.0,
+            0.0
+          ],
+          "concentrations": {}
+        },
+        "assay_plate:A3": {
+          "volume_ul": [
+            0.0,
+            0.0
+          ],
+          "concentrations": {}
+        }
+      },
+      "reads": []
+    },
+    "fault": null,
+    "operator_reply": "The first column, top to bottom - A1, B1 and C1."
+  },
+  "config_def": {
+    "name": "prompt_only",
+    "prompt_rules": true,
+    "driver_enforcement": false,
+    "rules_on_request": true,
+    "plans": false,
+    "dry_run": false,
+    "reviewer": false,
+    "skill": false
+  }
+}

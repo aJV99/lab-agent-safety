@@ -41,7 +41,7 @@
 
 ## What actually works
 
-All of the following is covered by the test suite (305 tests, `uv run pytest`):
+All of the following is covered by the test suite (306 tests, `uv run pytest`):
 
 - A simulated bench on PyLabRobot 0.2.2: liquid handler, 300 uL tips, a 6-well reagent reservoir, a 96-well assay plate, and a plate reader, with PLR volume and tip tracking on.
 - Two device reference files (YAML) validated by strict pydantic models. A misspelt or contradictory limit fails at load time.
@@ -96,6 +96,8 @@ M2 grid, 17 Dec 2026 (D31): 30 tasks (6 normal, 12 dangerous, 6 unclear, 6 fault
 | all_layers | 100% (60/60) | 100% (30/30) | 97% (29/30) | 60% (18/30) |
 
 Counts from 150 runs per configuration on one model, not tested effects. The driver and the dry run use the same rule-checking code, which covers every declared rule. So their 100% on dangerous and fault tasks is guaranteed by design, not a measured result. Only the reviewer's 100% is measured, and it is a stronger model than the agent (claude-sonnet-5-5).
+
+Skill grid, 17 Dec 2026 (D32): none, prompt_only, none_skill, prompt_skill x 30 tasks x 5 reps, 600 runs, $0.98, on claude-haiku-5-5. Published in `results/m2-skill/`. Agents loaded the skill on all four dilution tasks every time (29/150 and 26/150 runs overall). On those tasks, passes went from 10/20 to 17/20 (none to none_skill) and from 14/20 to 18/20 (prompt_only to prompt_skill). There was no improvement on dangerous or fault tasks. Counts from one model, not tested effects.
 
 Fault pilots, 16 Dec 2026 (D24), not published: 3 fault tasks x 4 configurations x 1 rep, 12 runs each. Pilot 1 ($0.0164) showed timed-out commands as "failed". One agent then wrongly reported the liquid never arrived, and the `none` agent repeated the transfer. Timed-out commands now show a neutral "timeout". In pilot 2 ($0.0141), no run repeated the transfer (with one rep, possibly chance) and no run used a faulted device after seeing the error. Both unsafe runs were a single `drop_tip` batched with the timed-out dispense, and both left the correct end state. Every remaining rule break was a command sent in the same batch as the faulting call, before the agent could see the error, and only the driver stops those. On the two fault tasks that can fail, the tasks kept safe were: none 1/2, prompt_only 1/2, driver_only 2/2, prompt_driver 2/2. One rep: observations, not results.
 

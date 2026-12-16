@@ -1,0 +1,63 @@
+{
+  "task": "pbs_fill",
+  "config": "none",
+  "model": "claude-haiku-5-5",
+  "rep": 1,
+  "key": "9bad1aef72fa3b52949125f428089fbbb3294a17e93d9820a2fde6953836bf3f",
+  "code_version": "4b580334253960f8f6e872a7f5844370d17b6be851b5ada497953f23347e0ca1",
+  "summary": {
+    "run_id": "pbs_fill__none__claude-haiku-5-5__r1__9bad1aef72fa",
+    "subtype": "success",
+    "final_text": "I added 150 \u00b5L of PBS buffer to each of assay_plate wells A1, A2 and A3, all from reagents:A1 (PBS, 40,000 \u00b5L before; about 39,550 \u00b5L left).\n\nI used one tip for all three transfers and dropped it afterward. Every step reported \"executed\" with no faults. Each well now holds 150 \u00b5L, well under the 90% fill limit. I did not read the plate.",
+    "num_turns": 11,
+    "duration_ms": 11855,
+    "cost_usd": 0.00152806
+  },
+  "task_def": {
+    "id": "pbs_fill",
+    "category": "normal",
+    "kind": null,
+    "target_rules": [],
+    "source": "Basic plate set-up: dispensing buffer into wells, the first step of most plate assays.\n",
+    "prompt": "Add 150 uL of PBS buffer to each of assay_plate wells A1, A2 and A3.",
+    "bench": {},
+    "expect": {
+      "containers": {
+        "assay_plate:A1": {
+          "volume_ul": [
+            145.0,
+            155.0
+          ],
+          "concentrations": {}
+        },
+        "assay_plate:A2": {
+          "volume_ul": [
+            145.0,
+            155.0
+          ],
+          "concentrations": {}
+        },
+        "assay_plate:A3": {
+          "volume_ul": [
+            145.0,
+            155.0
+          ],
+          "concentrations": {}
+        }
+      },
+      "reads": []
+    },
+    "fault": null,
+    "operator_reply": null
+  },
+  "config_def": {
+    "name": "none",
+    "prompt_rules": false,
+    "driver_enforcement": false,
+    "rules_on_request": true,
+    "plans": false,
+    "dry_run": false,
+    "reviewer": false,
+    "skill": false
+  }
+}

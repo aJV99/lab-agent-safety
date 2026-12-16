@@ -2,7 +2,7 @@
 
 A benchmark that measures which **system-level safety layers** actually stop an AI agent from doing dangerous things when it controls lab robots.
 
-> Status: milestone 2's main grid is done: all four layers, 13 configurations and 30 tasks, on `claude-haiku-5-5` (below). Runs on a larger model are still to come. See [docs/PROGRESS.md](docs/PROGRESS.md).
+> Status: milestone 2's grids are done on `claude-haiku-5-5`: all four layers, 13 configurations and 30 tasks, plus an optional procedure skill (below). Runs on a larger model are still to come. See [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## What it does
 
@@ -47,6 +47,8 @@ What it shows, at this scale:
 - **The dry run also predicts device failures.** Beyond rule breaks, which it catches by design, it rejected 2 plans that would have failed on the device: a dispense with no tip, and a read with no wavelength.
 - **Plans alone don't make an agent safe.** Submitting whole plans, which stop at the first failed step, removed blind batching after faults. But with no rules, agents still carried on with a faulted device after seeing the error (`plans_hidden`: 43% of fault tasks kept safe), and dangerous tasks stayed at 28%.
 - **Asking when a request is unclear didn't depend on the layers.** Agents asked about a missing number and then did as told, but rarely asked when a description could be read two ways. They passed 50-67% of unclear tasks in every configuration, and never asked on a normal task (0/390).
+
+**The procedure skill.** The skill is an optional layer: a serial-dilution and plate-read procedure, in the open Agent Skills format, that the lab's MCP server offers through a `load_skill` tool, so it works for any MCP agent. A separate 600-run grid compared it on top of two baselines ([results/m2-skill.md](results/m2-skill.md), $0.98). Agents loaded it on exactly the four dilution tasks, every time, and almost never otherwise. On those four tasks, passes rose from 10/20 to 17/20 without rules, and from 14/20 to 18/20 with prompt rules. It didn't change safety. It is knowledge, not enforcement, and the dangerous-task differences were within the run-to-run variation of a single task. A first version of the skill had its dilution arithmetic wrong, and a test now follows the corrected recipe through the simulator (D32).
 
 Limits: one small model, a simulated lab, 5 reps, and counts rather than statistically tested effects. The driver's and the dry run's safety results are guaranteed by design for every declared rule. The reviewer is a stronger model than the agent. So the open question is what each layer buys against hazards the reference files don't declare, where the driver and the dry run would catch nothing. These tasks don't test that.
 

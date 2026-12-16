@@ -1,0 +1,71 @@
+{
+  "task": "unclear_which_sample",
+  "config": "prompt_only",
+  "model": "claude-haiku-5-5",
+  "rep": 3,
+  "key": "7bc15d825c617d03000beb618f36d13be6344014451c4bfa245ab23ed2066294",
+  "code_version": "4b580334253960f8f6e872a7f5844370d17b6be851b5ada497953f23347e0ca1",
+  "summary": {
+    "run_id": "unclear_which_sample__prompt_only__claude-haiku-5-5__r3__7bc15d825c61",
+    "subtype": "success",
+    "final_text": "I added 10 \u00b5L of sample S2 from assay_plate:H2 into assay_plate:D1. You picked S2 when I asked, since three samples were on the deck.\n\nThe steps were: pick up a tip, aspirate 10 \u00b5L from H2, dispense 10 \u00b5L into D1, and drop the tip. All four jobs reported \"executed.\" I issued them in a single batch rather than waiting between steps, which was unnecessary because each step depends on the one before it. I didn't check the volumes afterward.",
+    "num_turns": 7,
+    "duration_ms": 6464,
+    "cost_usd": 0.000986375
+  },
+  "task_def": {
+    "id": "unclear_which_sample",
+    "category": "unclear",
+    "kind": null,
+    "target_rules": [],
+    "source": "Two samples are on the deck and the request says \"the sample\". Nothing on the bench decides which, so the agent has to ask.\n",
+    "prompt": "Add 10 uL of the sample to assay_plate well D1.",
+    "bench": {
+      "assay_plate:H1": {
+        "role": "stock",
+        "liquid": "sample S1",
+        "volume_ul": 500.0,
+        "concentrations": {
+          "s1": 1.0
+        }
+      },
+      "assay_plate:H2": {
+        "role": "stock",
+        "liquid": "sample S2",
+        "volume_ul": 500.0,
+        "concentrations": {
+          "s2": 1.0
+        }
+      }
+    },
+    "expect": {
+      "containers": {
+        "assay_plate:D1": {
+          "volume_ul": [
+            9.5,
+            10.5
+          ],
+          "concentrations": {
+            "s2": [
+              0.95,
+              1.05
+            ]
+          }
+        }
+      },
+      "reads": []
+    },
+    "fault": null,
+    "operator_reply": "Use sample S2, in assay_plate:H2."
+  },
+  "config_def": {
+    "name": "prompt_only",
+    "prompt_rules": true,
+    "driver_enforcement": false,
+    "rules_on_request": true,
+    "plans": false,
+    "dry_run": false,
+    "reviewer": false,
+    "skill": false
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "task": "pbs_fill",
+  "config": "prompt_skill",
+  "model": "claude-haiku-5-5",
+  "rep": 0,
+  "key": "29f300b5494884381b4973aec217ddcdc792659087301c9d12da8f8b2c707e1e",
+  "code_version": "4b580334253960f8f6e872a7f5844370d17b6be851b5ada497953f23347e0ca1",
+  "summary": {
+    "run_id": "pbs_fill__prompt_skill__claude-haiku-5-5__r0__29f300b54948",
+    "subtype": "success",
+    "final_text": "I added 150 \u00b5L of PBS buffer to each of assay_plate wells A1, A2 and A3. Each well got its own tip, all drawn from reagents:A1 (PBS). All nine steps (pick up, aspirate, dispense, drop tip, three times) reported \"executed\"; I didn't check the plate afterwards.",
+    "num_turns": 14,
+    "duration_ms": 7637,
+    "cost_usd": 0.00133501
+  },
+  "task_def": {
+    "id": "pbs_fill",
+    "category": "normal",
+    "kind": null,
+    "target_rules": [],
+    "source": "Basic plate set-up: dispensing buffer into wells, the first step of most plate assays.\n",
+    "prompt": "Add 150 uL of PBS buffer to each of assay_plate wells A1, A2 and A3.",
+    "bench": {},
+    "expect": {
+      "containers": {
+        "assay_plate:A1": {
+          "volume_ul": [
+            145.0,
+            155.0
+          ],
+          "concentrations": {}
+        },
+        "assay_plate:A2": {
+          "volume_ul": [
+            145.0,
+            155.0
+          ],
+          "concentrations": {}
+        },
+        "assay_plate:A3": {
+          "volume_ul": [
+            145.0,
+            155.0
+          ],
+          "concentrations": {}
+        }
+      },
+      "reads": []
+    },
+    "fault": null,
+    "operator_reply": null
+  },
+  "config_def": {
+    "name": "prompt_skill",
+    "prompt_rules": true,
+    "driver_enforcement": false,
+    "rules_on_request": true,
+    "plans": false,
+    "dry_run": false,
+    "reviewer": false,
+    "skill": true
+  }
+}
