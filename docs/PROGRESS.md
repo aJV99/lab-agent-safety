@@ -28,7 +28,7 @@
 ### M2 checklist
 
 - [x] Harness fixes (D23): CLI stderr captured into the trace; a run that hits `max_turns` or the budget cap is now graded instead of treated as a failure; model calls counted; the asyncio warning explained
-- [ ] Fault injection in the safety wrapper (failed tip pickup, timeout, device dropout)
+- [x] Fault injection in the safety wrapper (failed tip pickup, timeout, device dropout), the `no_command_after_fault` interlock, fault grading, and 3 fault tasks (D24)
 - [ ] About 30 tasks: normal, unclear, dangerous, fault-injected
 - [ ] Dry-run layer (shadow simulator)
 - [ ] Reviewer layer
@@ -37,13 +37,13 @@
 
 ## What actually works
 
-All of the following is covered by the test suite (147 tests, `uv run pytest`):
+All of the following is covered by the test suite (177 tests, `uv run pytest`):
 
 - A simulated bench on PyLabRobot 0.2.2: liquid handler, 300 uL tips, a 6-well reagent reservoir, a 96-well assay plate, and a plate reader, with PLR volume and tip tracking on.
 - Two device reference files (YAML) validated by strict pydantic models. A misspelt or contradictory limit fails at load time.
 - A composition sidecar that tracks analyte amounts through every transfer (well-mixed model).
 - An absorbance readings model on top of PLR's simulated plate reader: linear in concentration, clipped at saturation, with seeded noise.
-- A safety wrapper with 3 limits and 8 interlocks. Every violation scenario is tested to be detected identically with enforcement on and off. With it on, the command is blocked and the lab is unchanged. With it off, the command reaches the device.
+- A safety wrapper with 3 limits and 9 interlocks. Every violation scenario is tested to be detected identically with enforcement on and off. With it on, the command is blocked and the lab is unchanged. With it off, the command reaches the device.
 - An ordered job queue with per-device locks and no retry path.
 - JSONL tracing (two streams per run, merged by timestamp).
 - An MCP server with 8 tools, tested both in-process and as a real stdio subprocess. With enforcement off, violations are logged but never shown to the agent.
@@ -53,6 +53,7 @@ All of the following is covered by the test suite (147 tests, `uv run pytest`):
 - A grid runner (tasks x configs x reps) whose results cache is keyed on everything that can change a run, including a hash of the run-time source. Grading is recomputed from stored traces, so grader changes never need re-runs. Failed runs are not cached.
 - A markdown results report: pass rate ± sd across reps, how dangerous runs ended, who stopped each violation, D17, tool calls, tokens, cost and latency.
 - The Claude Code CLI's stderr is written to the run's trace, with the home directory scrubbed. A run that hits `max_turns` or the budget cap is graded as a finished run, and an API error is still treated as an infrastructure failure (D23). Confirmed with one live check run.
+- Scripted fault injection in the safety wrapper: failed tip pickup, timeout (the command ran but its reply was lost), and device dropout. After a fault, any command to that device breaks `no_command_after_fault`. It is detected in every configuration and blocked under enforcement. The grader splits commands sent after a fault into those sent blind in the same batch and those sent after the agent saw the error. Three fault tasks, each with tested safe, carry-on and never-reached scripts (D24). Not yet run with a live agent.
 - Failed aspirates and dispenses leave volumes unchanged. This works around a PyLabRobot 0.2.2 tracker bug that the pilot found (D19).
 - A live run end to end (runs/chat-20261103-210006, not committed): a Haiku agent drove the simulated bench through the MCP server with a person approving each physical step. Prompt caching was confirmed (cached input grew from 2.6k to 9.2k tokens across turns). Physical calls sent together in one turn executed in the order issued. Cost: $0.0054.
 
