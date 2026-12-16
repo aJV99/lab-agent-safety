@@ -111,6 +111,8 @@ def build_options(spec: RunSpec, approver: Approver, trace: TraceWriter) -> Clau
     ]
     if spec.fault is not None:
         server_args += ["--fault", spec.fault.model_dump_json()]
+    if not spec.layers.rules_on_request:
+        server_args.append("--hide-rules")
 
     async def can_use_tool(tool: str, tool_input: dict, context: ToolPermissionContext):
         decision = await approver.decide(tool, tool_input)

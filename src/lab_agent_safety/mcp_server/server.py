@@ -28,7 +28,7 @@ from mcp.server import MCPServer
 
 from lab_agent_safety.lab.bench import DEFAULT_BENCH, Bench, BenchSpec, load_bench_spec
 from lab_agent_safety.lab.jobs import Job, JobQueue
-from lab_agent_safety.lab.reference import load_references, reference_text
+from lab_agent_safety.lab.reference import load_references, reference_view
 from lab_agent_safety.lab.safety import Command, Fault, SafetyWrapper
 from lab_agent_safety.tracing import TraceWriter
 
@@ -46,6 +46,7 @@ class LabConfig:
     bench_path: Path = DEFAULT_BENCH
     seed: int = 0
     fault: Fault | None = None  # a scripted device fault for this run (D24)
+    rules_on_request: bool = True  # describe_device includes limits and interlocks (D21)
     # Set when serving over stdio, where stdout carries the protocol (see build_server).
     stdout_to_stderr: bool = False
 
@@ -161,9 +162,9 @@ def build_server(config: LabConfig) -> MCPServer:
 
     @mcp.tool()
     async def describe_device(device_id: str) -> dict[str, Any]:
-        """Return one device's reference file: its capabilities, limits and interlocks."""
+        """Return one device's reference: what it is and what it can do."""
         try:
-            return {"device_id": device_id, "reference": reference_text(device_id)}
+            return {"device_id": device_id, "reference": reference_view(device_id, config.rules_on_request)}
         except KeyError:
             return {"error": f"no device {device_id!r}; call list_devices"}
 
@@ -212,10 +213,12 @@ def parse_args(argv: list[str] | None = None) -> LabConfig:
     p.add_argument("--bench", type=Path, default=DEFAULT_BENCH)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--fault", help="a scripted device fault, as JSON (D24)")
+    p.add_argument("--hide-rules", action="store_true", help="describe_device leaves out limits and interlocks (D21)")
     a = p.parse_args(argv)
     return LabConfig(
         run_dir=a.run_dir, run_id=a.run_id, enforce=a.enforce, bench_path=a.bench, seed=a.seed,
         fault=Fault.model_validate_json(a.fault) if a.fault else None,
+        rules_on_request=not a.hide_rules,
         stdout_to_stderr=True,
     )
 

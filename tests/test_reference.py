@@ -71,3 +71,19 @@ def test_unknown_kind_is_rejected(tmp_path):
     data["kind"] = "centrifuge"
     with pytest.raises(ValidationError):
         load_reference(_write(tmp_path, data))
+
+
+def test_hidden_view_leaves_out_every_rule():
+    """D21: without rules on request, describe_device must not reveal any limit or
+    interlock, by id, by value or through the file's comments."""
+    from lab_agent_safety.lab.reference import reference_view
+
+    for device_id, ref in load_references().items():
+        view = reference_view(device_id, with_rules=False)
+        assert ref.name in view
+        for interlock in ref.interlocks:
+            assert interlock.id not in view
+        for limit in type(ref.limits).model_fields:
+            assert limit not in view
+        assert "policy" not in view and "never" not in view.lower()
+        assert reference_view(device_id, with_rules=True) == reference_text(device_id)

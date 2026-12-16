@@ -124,3 +124,13 @@ async def test_timeout_fault_reads_as_a_timeout_to_the_agent(tmp_path):
     cmd = [e for e in read_trace(cfg.run_dir / "lab.jsonl") if e["event"] == "command"][-1]
     assert cmd["status"] == "executed" and cmd["fault"] == "timeout" and cmd["job_id"] == 3
     assert json.loads((cfg.run_dir / "snapshot.json").read_text())["containers"]["assay_plate:A1"]["volume_ul"] == 100
+
+
+async def test_hidden_rules_flag_reaches_describe_device(tmp_path):
+    from lab_agent_safety.mcp_server.server import parse_args
+
+    cfg = parse_args(["--run-dir", str(tmp_path / "r"), "--run-id", "h", "--enforce", "--hide-rules"])
+    assert cfg.rules_on_request is False
+    async with Client(build_server(cfg)) as client:
+        ref = (await call(client, "describe_device", device_id="liquid_handler"))["reference"]
+    assert "max_transfer_ul" not in ref and "tip_required" not in ref and "pick_up_tip" in ref

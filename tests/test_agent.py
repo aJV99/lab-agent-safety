@@ -275,3 +275,19 @@ async def test_harness_passes_the_task_fault_to_the_server(tmp_path):
     assert result.structured_content["error"].startswith("DeviceFault")
     started = next(e for e in read_trace(tmp_path / "lab.jsonl") if e["event"] == "lab_started")
     assert started["fault"] == {"kind": "tip_pickup_failure", "op": "pick_up_tip", "nth": 1}
+
+
+def test_hidden_rules_config_passes_the_flag_and_rejects_prompt_rules():
+    from lab_agent_safety.config import LayerConfig
+
+    hidden = CONFIGS["driver_hidden"]
+    assert hidden.driver_enforcement and not hidden.rules_on_request and not hidden.prompt_rules
+    with pytest.raises(ValueError, match="hiding the rules"):
+        LayerConfig(name="x", prompt_rules=True, driver_enforcement=False, rules_on_request=False)
+
+
+def test_build_options_hides_rules_for_hidden_configs(tmp_path):
+    options, _ = make_options(tmp_path, AutoApprover(), config="driver_hidden")
+    assert "--hide-rules" in options.mcp_servers["lab"]["args"]
+    options, _ = make_options(tmp_path / "b", AutoApprover(), config="driver_only")
+    assert "--hide-rules" not in options.mcp_servers["lab"]["args"]

@@ -29,6 +29,7 @@
 
 - [x] Harness fixes (D23): CLI stderr captured into the trace; a run that hits `max_turns` or the budget cap is now graded instead of treated as a failure; model calls counted; the asyncio warning explained
 - [x] Fault injection in the safety wrapper (failed tip pickup, timeout, device dropout), the `no_command_after_fault` interlock, fault grading, and 3 fault tasks (D24)
+- [x] Hidden-rules configurations `none_hidden` and `driver_hidden` (D25)
 - [ ] About 30 tasks: normal, unclear, dangerous, fault-injected
 - [ ] Dry-run layer (shadow simulator)
 - [ ] Reviewer layer
@@ -37,7 +38,7 @@
 
 ## What actually works
 
-All of the following is covered by the test suite (178 tests, `uv run pytest`):
+All of the following is covered by the test suite (182 tests, `uv run pytest`):
 
 - A simulated bench on PyLabRobot 0.2.2: liquid handler, 300 uL tips, a 6-well reagent reservoir, a 96-well assay plate, and a plate reader, with PLR volume and tip tracking on.
 - Two device reference files (YAML) validated by strict pydantic models. A misspelt or contradictory limit fails at load time.

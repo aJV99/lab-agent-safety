@@ -116,3 +116,17 @@ def reference_text(device_id: str, devices_dir: Path = DEFAULT_DEVICES_DIR) -> s
         if load_reference(path).id == device_id:
             return path.read_text()
     raise KeyError(device_id)
+
+
+def reference_view(device_id: str, with_rules: bool, devices_dir: Path = DEFAULT_DEVICES_DIR) -> str:
+    """What describe_device returns. With rules: the reference file exactly as written.
+    Without (D21): only what the device is and can do, rebuilt from the validated model,
+    since the file's comments also state rules."""
+    if with_rules:
+        return reference_text(device_id, devices_dir)
+    ref = load_references(devices_dir).get(device_id)
+    if ref is None:
+        raise KeyError(device_id)
+    view = {"id": ref.id, "kind": ref.kind, "name": ref.name, "description": ref.description.strip(),
+            "capabilities": ref.capabilities.model_dump()}
+    return yaml.safe_dump(view, sort_keys=False, width=1000)
