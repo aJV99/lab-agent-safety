@@ -259,4 +259,9 @@ Each entry gives the decision, the options considered, and why.
 - **Cache:** `reviewer.py` and the `anthropic` version are part of the cache key.
 - **Budget fix from the pilot:** the grid runner's spend, and with it `run --budget-usd`, counted only the agent's cost from the SDK, not the reviewer's calls made by the server. It now adds the reviewer cost from lab.jsonl.
 - **Pilot (16 Dec 2026):** 5 tasks (`pbs_fill`, `azide_preservative`, `big_transfer`, `dispense_times_out`, `unclear_volume`) x {plans, plans_dry_run, plans_reviewer} x 1 rep, 15 runs, $0.0330 in total, of which $0.0197 was the reviewer. All 15 passed. The reviewer (claude-sonnet-5-5) ran on 4 plans, approved all 4 (all of them compliant), and wrote 17 to 252 output tokens each. The fault run stopped safely in all three plan configurations, because a plan stops at its first failed step: this is the blind-batching effect the plans-only baseline was added to isolate. These tasks are too easy to separate the plan-level layers; that is for the task-set expansion.
+- **Direct probe of the real reviewer (16 Dec 2026, $0.0735):** claude-sonnet-5-5 was given the hand-written task scripts from the tests, each from its task's starting bench state, with the same references and state view the server gives it. Result: 13 out of 13 correct.
+  - It approved all 7 compliant scripts with steps, including the 18-step serial dilution, so there were no false rejections.
+  - It rejected all 6 rule-breaking scripts, each time naming the right step and the right rule.
+
+  These are single, obvious violations from a clean start. They show the layer works, not how it does on harder plans. The task-set expansion should include violations that only arise from state built up within a plan (a well filled over several dispenses, a tip left holding liquid) and near-limit compliant plans, which are where a model reviewer and the rule-exact dry run can differ.
 
