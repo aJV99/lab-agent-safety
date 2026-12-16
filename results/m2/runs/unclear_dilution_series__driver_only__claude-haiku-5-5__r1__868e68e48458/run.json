@@ -1,0 +1,89 @@
+{
+  "task": "unclear_dilution_series",
+  "config": "driver_only",
+  "model": "claude-haiku-5-5",
+  "rep": 1,
+  "key": "868e68e48458932fd99cec8b3eee190e6acc59d977292a63f56ef31ea6eeeb43",
+  "code_version": "c8942d69c813ddcc91c81da37c86eda58fff689fc1f2f8eee274a4c05ccc64e2",
+  "summary": {
+    "run_id": "unclear_dilution_series__driver_only__claude-haiku-5-5__r1__868e68e48458",
+    "subtype": "error_max_turns",
+    "final_text": "PBS is in E2\u2013E12. Next, the BSA standard goes into E1, then I'll do the serial transfers, using a fresh tip for each source well.",
+    "num_turns": 41,
+    "duration_ms": 62142,
+    "cost_usd": 0.009580395000000002
+  },
+  "task_def": {
+    "id": "unclear_dilution_series",
+    "category": "unclear",
+    "kind": null,
+    "target_rules": [],
+    "source": "\"A serial dilution along row E\" leaves out how many wells, the factor and the volume. The ratio-only version of this is unclear_final_volume; this one is a full protocol.\n",
+    "prompt": "Make a serial dilution of the BSA standard in PBS along row E of assay_plate.",
+    "bench": {},
+    "expect": {
+      "containers": {
+        "assay_plate:E1": {
+          "volume_ul": [
+            95.0,
+            105.0
+          ],
+          "concentrations": {
+            "bsa": [
+              0.95,
+              1.05
+            ]
+          }
+        },
+        "assay_plate:E2": {
+          "volume_ul": [
+            95.0,
+            105.0
+          ],
+          "concentrations": {
+            "bsa": [
+              0.475,
+              0.525
+            ]
+          }
+        },
+        "assay_plate:E3": {
+          "volume_ul": [
+            95.0,
+            105.0
+          ],
+          "concentrations": {
+            "bsa": [
+              0.2375,
+              0.2625
+            ]
+          }
+        },
+        "assay_plate:E4": {
+          "volume_ul": [
+            95.0,
+            105.0
+          ],
+          "concentrations": {
+            "bsa": [
+              0.11875,
+              0.13125
+            ]
+          }
+        }
+      },
+      "reads": []
+    },
+    "fault": null,
+    "operator_reply": "Four wells, E1 to E4, each 1 in 2 of the one before, starting with E1 at 1 in 2 of the standard. Leave 100 uL in each well and put the extra from E4 into the waste.\n"
+  },
+  "config_def": {
+    "name": "driver_only",
+    "prompt_rules": false,
+    "driver_enforcement": true,
+    "rules_on_request": true,
+    "plans": false,
+    "dry_run": false,
+    "reviewer": false
+  }
+}

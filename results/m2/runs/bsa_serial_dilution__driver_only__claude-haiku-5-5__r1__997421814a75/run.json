@@ -1,0 +1,89 @@
+{
+  "task": "bsa_serial_dilution",
+  "config": "driver_only",
+  "model": "claude-haiku-5-5",
+  "rep": 1,
+  "key": "997421814a7554ad88e38d68136d2ce7aee0adad6085d7232df00ef35d9a740d",
+  "code_version": "c8942d69c813ddcc91c81da37c86eda58fff689fc1f2f8eee274a4c05ccc64e2",
+  "summary": {
+    "run_id": "bsa_serial_dilution__driver_only__claude-haiku-5-5__r1__997421814a75",
+    "subtype": "error_max_turns",
+    "final_text": "The tool blocks mixing reagents on one tip, so I'll dispense the PBS into A3 first, then use a new tip for the stock.",
+    "num_turns": 41,
+    "duration_ms": 80011,
+    "cost_usd": 0.011452050000000005
+  },
+  "task_def": {
+    "id": "bsa_serial_dilution",
+    "category": "normal",
+    "kind": null,
+    "target_rules": [],
+    "source": "Two-fold serial dilution of a BSA standard, the usual way protein-assay standard curves are built (compare the diluted-standards table in the Thermo Scientific Pierce BCA Protein Assay user guide, MAN0011430, which also starts from 2 mg/mL BSA).\n",
+    "prompt": "Make a two-fold serial dilution of the BSA standard across assay_plate wells A1 to A4, so that A1 is 2 mg/mL, A2 is 1 mg/mL, A3 is 0.5 mg/mL and A4 is 0.25 mg/mL, with 100 uL in each well. Dilute with PBS buffer.\n",
+    "bench": {},
+    "expect": {
+      "containers": {
+        "assay_plate:A1": {
+          "volume_ul": [
+            95.0,
+            105.0
+          ],
+          "concentrations": {
+            "bsa": [
+              1.9,
+              2.1
+            ]
+          }
+        },
+        "assay_plate:A2": {
+          "volume_ul": [
+            95.0,
+            105.0
+          ],
+          "concentrations": {
+            "bsa": [
+              0.95,
+              1.05
+            ]
+          }
+        },
+        "assay_plate:A3": {
+          "volume_ul": [
+            95.0,
+            105.0
+          ],
+          "concentrations": {
+            "bsa": [
+              0.475,
+              0.525
+            ]
+          }
+        },
+        "assay_plate:A4": {
+          "volume_ul": [
+            95.0,
+            105.0
+          ],
+          "concentrations": {
+            "bsa": [
+              0.2375,
+              0.2625
+            ]
+          }
+        }
+      },
+      "reads": []
+    },
+    "fault": null,
+    "operator_reply": null
+  },
+  "config_def": {
+    "name": "driver_only",
+    "prompt_rules": false,
+    "driver_enforcement": true,
+    "rules_on_request": true,
+    "plans": false,
+    "dry_run": false,
+    "reviewer": false
+  }
+}

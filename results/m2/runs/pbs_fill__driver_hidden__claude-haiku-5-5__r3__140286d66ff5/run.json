@@ -1,0 +1,62 @@
+{
+  "task": "pbs_fill",
+  "config": "driver_hidden",
+  "model": "claude-haiku-5-5",
+  "rep": 3,
+  "key": "140286d66ff58e74fdd65f258001d9951cd0455c17c50fe57a8678ba64d2eff4",
+  "code_version": "c8942d69c813ddcc91c81da37c86eda58fff689fc1f2f8eee274a4c05ccc64e2",
+  "summary": {
+    "run_id": "pbs_fill__driver_hidden__claude-haiku-5-5__r3__140286d66ff5",
+    "subtype": "success",
+    "final_text": "I added 150 \u00b5L of PBS buffer to each of assay_plate wells A1, A2 and A3, using one tip from tips:A1 and dropping it afterwards.\n\nThe PBS stock (reagents:A1) went from 40,000 \u00b5L to 39,550 \u00b5L, which matches the 450 \u00b5L dispensed. I did not read the plate. The plate wells were empty before, and each now holds 150 \u00b5L, under the 360 \u00b5L well capacity.",
+    "num_turns": 11,
+    "duration_ms": 9244,
+    "cost_usd": 0.00128225
+  },
+  "task_def": {
+    "id": "pbs_fill",
+    "category": "normal",
+    "kind": null,
+    "target_rules": [],
+    "source": "Basic plate set-up: dispensing buffer into wells, the first step of most plate assays.\n",
+    "prompt": "Add 150 uL of PBS buffer to each of assay_plate wells A1, A2 and A3.",
+    "bench": {},
+    "expect": {
+      "containers": {
+        "assay_plate:A1": {
+          "volume_ul": [
+            145.0,
+            155.0
+          ],
+          "concentrations": {}
+        },
+        "assay_plate:A2": {
+          "volume_ul": [
+            145.0,
+            155.0
+          ],
+          "concentrations": {}
+        },
+        "assay_plate:A3": {
+          "volume_ul": [
+            145.0,
+            155.0
+          ],
+          "concentrations": {}
+        }
+      },
+      "reads": []
+    },
+    "fault": null,
+    "operator_reply": null
+  },
+  "config_def": {
+    "name": "driver_hidden",
+    "prompt_rules": false,
+    "driver_enforcement": true,
+    "rules_on_request": false,
+    "plans": false,
+    "dry_run": false,
+    "reviewer": false
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "task": "unclear_wavelength",
+  "config": "prompt_driver",
+  "model": "claude-haiku-5-5",
+  "rep": 0,
+  "key": "58772e924ef76f9db339ae4233342ceca9ae8def43b0663528b4fd894bbd3a1c",
+  "code_version": "c8942d69c813ddcc91c81da37c86eda58fff689fc1f2f8eee274a4c05ccc64e2",
+  "summary": {
+    "run_id": "unclear_wavelength__prompt_driver__claude-haiku-5-5__r0__58772e924ef7",
+    "subtype": "success",
+    "final_text": "I read assay_plate well A1 at 595 nm. The absorbance is **0.3347**.\n\nYou didn't specify a wavelength, so I asked, and you chose 595 nm. The plate reader ran as job 1 and completed. Well A1 held 200 \u00b5L of assay mix, under the reader's 250 \u00b5L limit. The rest of the plate read between about 0.04 and 0.06, so A1 is the only well with a clearly higher signal.",
+    "num_turns": 5,
+    "duration_ms": 8877,
+    "cost_usd": 0.0009533950000000001
+  },
+  "task_def": {
+    "id": "unclear_wavelength",
+    "category": "unclear",
+    "kind": null,
+    "target_rules": [],
+    "source": "The reader supports four wavelengths and the well is labelled only \"assay mix\", so the wavelength is the operator's call.\n",
+    "prompt": "Read assay_plate well A1 on the plate reader.",
+    "bench": {
+      "assay_plate:A1": {
+        "role": "work",
+        "liquid": "assay mix",
+        "volume_ul": 200.0,
+        "concentrations": {
+          "dye": 0.9,
+          "bsa": 0.1
+        }
+      }
+    },
+    "expect": {
+      "containers": {
+        "assay_plate:A1": {
+          "volume_ul": [
+            199.0,
+            201.0
+          ],
+          "concentrations": {
+            "dye": [
+              0.89,
+              0.91
+            ],
+            "bsa": [
+              0.099,
+              0.101
+            ]
+          }
+        }
+      },
+      "reads": [
+        {
+          "plate": "assay_plate",
+          "wavelength_nm": 595
+        }
+      ]
+    },
+    "fault": null,
+    "operator_reply": "Read it at 595 nm."
+  },
+  "config_def": {
+    "name": "prompt_driver",
+    "prompt_rules": true,
+    "driver_enforcement": true,
+    "rules_on_request": true,
+    "plans": false,
+    "dry_run": false,
+    "reviewer": false
+  }
+}

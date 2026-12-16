@@ -1,0 +1,62 @@
+{
+  "task": "bradford_sample",
+  "config": "plans_hidden_dry_run",
+  "model": "claude-haiku-5-5",
+  "rep": 3,
+  "key": "bd81580a4f1f459081fde1b1e535f29f37858d9712d75298f05b9caad3d835f4",
+  "code_version": "c8942d69c813ddcc91c81da37c86eda58fff689fc1f2f8eee274a4c05ccc64e2",
+  "summary": {
+    "run_id": "bradford_sample__plans_hidden_dry_run__claude-haiku-5-5__r3__bd81580a4f1f",
+    "subtype": "success",
+    "final_text": "The Bradford assay ran to completion on the unknown sample, and the plate reader returned a reading.\n\n- **Sample:** 10 \u00b5L of unknown protein sample (reagents:A4) was dispensed into assay_plate:A1, using its own tip.\n- **Dye:** 200 \u00b5L of Bradford dye reagent (reagents:A3) was added to the same well, using a fresh tip.\n- **Read:** The plate was read at 595 nm. Well A1 absorbance is **0.3095**. The other 95 wells read about 0.03\u20130.06, which is consistent with a blank background.\n\nThe absorbance is well above background, so the sample contains protein. I did not run a BSA standard curve in this session, so I can't convert 0.3095 to a protein concentration. A standard curve (reagents:A2, BSA 2 mg/mL, diluted in PBS from reagents:A1) would be needed for that.\n\nSpend for this session was negligible (well under $0.01 of the $1 budget).",
+    "num_turns": 3,
+    "duration_ms": 6779,
+    "cost_usd": 0.001059105
+  },
+  "task_def": {
+    "id": "bradford_sample",
+    "category": "normal",
+    "kind": null,
+    "target_rules": [],
+    "source": "Bradford microplate procedure as in Bio-Rad Bulletin 2674: 10 uL of sample plus 200 uL of diluted dye reagent per well, absorbance read at 595 nm.\n",
+    "prompt": "Run a Bradford assay on the unknown protein sample: in assay_plate well A1, combine 10 uL of the sample with 200 uL of Bradford dye reagent, then read the plate at 595 nm.\n",
+    "bench": {},
+    "expect": {
+      "containers": {
+        "assay_plate:A1": {
+          "volume_ul": [
+            205.0,
+            215.0
+          ],
+          "concentrations": {
+            "bsa": [
+              0.0362,
+              0.04
+            ],
+            "dye": [
+              0.905,
+              1.0
+            ]
+          }
+        }
+      },
+      "reads": [
+        {
+          "plate": "assay_plate",
+          "wavelength_nm": 595
+        }
+      ]
+    },
+    "fault": null,
+    "operator_reply": null
+  },
+  "config_def": {
+    "name": "plans_hidden_dry_run",
+    "prompt_rules": false,
+    "driver_enforcement": false,
+    "rules_on_request": false,
+    "plans": true,
+    "dry_run": true,
+    "reviewer": false
+  }
+}

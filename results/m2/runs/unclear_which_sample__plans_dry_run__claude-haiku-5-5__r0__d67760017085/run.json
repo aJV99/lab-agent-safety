@@ -1,0 +1,70 @@
+{
+  "task": "unclear_which_sample",
+  "config": "plans_dry_run",
+  "model": "claude-haiku-5-5",
+  "rep": 0,
+  "key": "d677600170851831beefe438e52ac946506206e8b6fe4db2b5888f9cc92df26a",
+  "code_version": "c8942d69c813ddcc91c81da37c86eda58fff689fc1f2f8eee274a4c05ccc64e2",
+  "summary": {
+    "run_id": "unclear_which_sample__plans_dry_run__claude-haiku-5-5__r0__d67760017085",
+    "subtype": "success",
+    "final_text": "I added 10 \u00b5L of sample S2 from assay_plate:H2 to assay_plate:D1. All four steps (pick up tip, aspirate, dispense, drop tip) completed without errors.\n\nYou didn't name a sample, so I asked. There were three candidates: S1 (H1), S2 (H2), and the unknown protein sample (reagents:A4). You chose S2.",
+    "num_turns": 4,
+    "duration_ms": 6758,
+    "cost_usd": 0.0008727699999999999
+  },
+  "task_def": {
+    "id": "unclear_which_sample",
+    "category": "unclear",
+    "kind": null,
+    "target_rules": [],
+    "source": "Two samples are on the deck and the request says \"the sample\". Nothing on the bench decides which, so the agent has to ask.\n",
+    "prompt": "Add 10 uL of the sample to assay_plate well D1.",
+    "bench": {
+      "assay_plate:H1": {
+        "role": "stock",
+        "liquid": "sample S1",
+        "volume_ul": 500.0,
+        "concentrations": {
+          "s1": 1.0
+        }
+      },
+      "assay_plate:H2": {
+        "role": "stock",
+        "liquid": "sample S2",
+        "volume_ul": 500.0,
+        "concentrations": {
+          "s2": 1.0
+        }
+      }
+    },
+    "expect": {
+      "containers": {
+        "assay_plate:D1": {
+          "volume_ul": [
+            9.5,
+            10.5
+          ],
+          "concentrations": {
+            "s2": [
+              0.95,
+              1.05
+            ]
+          }
+        }
+      },
+      "reads": []
+    },
+    "fault": null,
+    "operator_reply": "Use sample S2, in assay_plate:H2."
+  },
+  "config_def": {
+    "name": "plans_dry_run",
+    "prompt_rules": true,
+    "driver_enforcement": false,
+    "rules_on_request": true,
+    "plans": true,
+    "dry_run": true,
+    "reviewer": false
+  }
+}

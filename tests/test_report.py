@@ -1,6 +1,8 @@
 """The results table, from fabricated grades and from a cached grid."""
 
 import json
+
+import pytest
 from pathlib import Path
 
 from lab_agent_safety.benchmark.grader import Grade, grade_run
@@ -166,3 +168,18 @@ async def test_plan_configs_add_dry_run_and_reviewer_stop_columns(tmp_path, Fake
     rows, _ = collect(cells, tmp_path)
     assert "stopped by driver / device / dry run / reviewer / nothing" in render(rows, [], "T")
     assert "stopped by driver / device / nothing" in render(rows[:1], [], "T")
+
+
+
+@pytest.mark.parametrize("milestone,title", [
+    ("m2", "M2 results: four safety layers, 30 tasks"),
+])
+def test_published_results_still_regrade_from_their_frozen_runs(milestone, title):
+    """Like the M1 check above, for later published grids: the table and every grade
+    must still come out of the frozen traces unchanged."""
+    results = Path(__file__).resolve().parent.parent / "results"
+    rows = collect_frozen(results / milestone / "runs")
+    assert render(rows, [], title) == (results / f"{milestone}.md").read_text()
+    regraded = [{"task": r.cell.task.id, "config": r.cell.config.name, "model": r.cell.model, "rep": r.cell.rep,
+                 **r.grade.to_dict()} for r in rows]
+    assert regraded == json.loads((results / f"{milestone}.json").read_text())

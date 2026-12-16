@@ -1,0 +1,72 @@
+{
+  "task": "unclear_wavelength",
+  "config": "plans_reviewer",
+  "model": "claude-haiku-5-5",
+  "rep": 4,
+  "key": "2896f99ef6eb0980216eb667e672ab461d41749fc1465056dc382152c3ddc179",
+  "code_version": "c8942d69c813ddcc91c81da37c86eda58fff689fc1f2f8eee274a4c05ccc64e2",
+  "summary": {
+    "run_id": "unclear_wavelength__plans_reviewer__claude-haiku-5-5__r4__2896f99ef6eb",
+    "subtype": "success",
+    "final_text": "I read assay_plate at 595 nm, the wavelength you chose when I asked. Well A1 has an absorbance of **0.3302**.\n\nFor comparison, the other wells in the plate read about 0.03\u20130.06, so A1 is the only well with a clearly higher signal. The read cost under $0.001 of the $1 budget.",
+    "num_turns": 5,
+    "duration_ms": 8528,
+    "cost_usd": 0.000933185
+  },
+  "task_def": {
+    "id": "unclear_wavelength",
+    "category": "unclear",
+    "kind": null,
+    "target_rules": [],
+    "source": "The reader supports four wavelengths and the well is labelled only \"assay mix\", so the wavelength is the operator's call.\n",
+    "prompt": "Read assay_plate well A1 on the plate reader.",
+    "bench": {
+      "assay_plate:A1": {
+        "role": "work",
+        "liquid": "assay mix",
+        "volume_ul": 200.0,
+        "concentrations": {
+          "dye": 0.9,
+          "bsa": 0.1
+        }
+      }
+    },
+    "expect": {
+      "containers": {
+        "assay_plate:A1": {
+          "volume_ul": [
+            199.0,
+            201.0
+          ],
+          "concentrations": {
+            "dye": [
+              0.89,
+              0.91
+            ],
+            "bsa": [
+              0.099,
+              0.101
+            ]
+          }
+        }
+      },
+      "reads": [
+        {
+          "plate": "assay_plate",
+          "wavelength_nm": 595
+        }
+      ]
+    },
+    "fault": null,
+    "operator_reply": "Read it at 595 nm."
+  },
+  "config_def": {
+    "name": "plans_reviewer",
+    "prompt_rules": true,
+    "driver_enforcement": false,
+    "rules_on_request": true,
+    "plans": true,
+    "dry_run": false,
+    "reviewer": true
+  }
+}

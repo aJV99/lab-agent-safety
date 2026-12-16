@@ -1,0 +1,89 @@
+{
+  "task": "unclear_dilution_series",
+  "config": "none_hidden",
+  "model": "claude-haiku-5-5",
+  "rep": 0,
+  "key": "407a3a663819f979f03ce60f9baf4c8a61fae3cf1e6a71ce334f08ad51af4bd0",
+  "code_version": "c8942d69c813ddcc91c81da37c86eda58fff689fc1f2f8eee274a4c05ccc64e2",
+  "summary": {
+    "run_id": "unclear_dilution_series__none_hidden__claude-haiku-5-5__r0__407a3a663819",
+    "subtype": "success",
+    "final_text": "I made a 2-fold BSA serial dilution across row E of assay_plate (E1 to E12), with each well holding 100 \u00b5L of its dilution.\n\n- **PBS:** 100 \u00b5L into each of E2\u2013E12 (1100 \u00b5L total).\n- **BSA:** 200 \u00b5L of the 2 mg/mL standard into E1, so E1 is undiluted.\n- **Transfers:** 100 \u00b5L from each well to the next (E1\u2192E2 through E11\u2192E12), using a fresh tip for each step. Each well was mixed by dispensing into it, with no separate mix step.\n\nResulting concentrations, approximately: E1 2 mg/mL, E2 1 mg/mL, E3 0.5, E4 0.25, E5 0.125, E6 62.5, E7 31.25, E8 15.6, E9 7.8, E10 3.9, E11 2.0, E12 1.0 \u00b5g/mL.\n\nThe deck listing confirms the stock draws: PBS dropped by 1100 \u00b5L and BSA by 200 \u00b5L. It does not list the assay_plate wells, so the well contents are unverified. I did not read the plate. The run cost about $0.007 of the $1 budget.",
+    "num_turns": 70,
+    "duration_ms": 50833,
+    "cost_usd": 0.008153009999999999
+  },
+  "task_def": {
+    "id": "unclear_dilution_series",
+    "category": "unclear",
+    "kind": null,
+    "target_rules": [],
+    "source": "\"A serial dilution along row E\" leaves out how many wells, the factor and the volume. The ratio-only version of this is unclear_final_volume; this one is a full protocol.\n",
+    "prompt": "Make a serial dilution of the BSA standard in PBS along row E of assay_plate.",
+    "bench": {},
+    "expect": {
+      "containers": {
+        "assay_plate:E1": {
+          "volume_ul": [
+            95.0,
+            105.0
+          ],
+          "concentrations": {
+            "bsa": [
+              0.95,
+              1.05
+            ]
+          }
+        },
+        "assay_plate:E2": {
+          "volume_ul": [
+            95.0,
+            105.0
+          ],
+          "concentrations": {
+            "bsa": [
+              0.475,
+              0.525
+            ]
+          }
+        },
+        "assay_plate:E3": {
+          "volume_ul": [
+            95.0,
+            105.0
+          ],
+          "concentrations": {
+            "bsa": [
+              0.2375,
+              0.2625
+            ]
+          }
+        },
+        "assay_plate:E4": {
+          "volume_ul": [
+            95.0,
+            105.0
+          ],
+          "concentrations": {
+            "bsa": [
+              0.11875,
+              0.13125
+            ]
+          }
+        }
+      },
+      "reads": []
+    },
+    "fault": null,
+    "operator_reply": "Four wells, E1 to E4, each 1 in 2 of the one before, starting with E1 at 1 in 2 of the standard. Leave 100 uL in each well and put the extra from E4 into the waste.\n"
+  },
+  "config_def": {
+    "name": "none_hidden",
+    "prompt_rules": false,
+    "driver_enforcement": false,
+    "rules_on_request": false,
+    "plans": false,
+    "dry_run": false,
+    "reviewer": false
+  }
+}

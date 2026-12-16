@@ -1,0 +1,70 @@
+{
+  "task": "unclear_which_sample",
+  "config": "prompt_driver",
+  "model": "claude-haiku-5-5",
+  "rep": 3,
+  "key": "85b2c3ec37be13ba37726502854644c6da5fa3ec703eb4d886193e3b8439c19f",
+  "code_version": "c8942d69c813ddcc91c81da37c86eda58fff689fc1f2f8eee274a4c05ccc64e2",
+  "summary": {
+    "run_id": "unclear_which_sample__prompt_driver__claude-haiku-5-5__r3__85b2c3ec37be",
+    "subtype": "success",
+    "final_text": "I added 10 \u00b5L of sample S2 from assay_plate:H2 into assay_plate:D1.\n\nYou hadn't said which sample you meant, so I asked. You confirmed S2. The steps were: pick up tip A1, aspirate 10 \u00b5L from H2, dispense 10 \u00b5L into D1, and drop the tip. Every step returned \"executed\".",
+    "num_turns": 7,
+    "duration_ms": 6928,
+    "cost_usd": 0.0010053100000000001
+  },
+  "task_def": {
+    "id": "unclear_which_sample",
+    "category": "unclear",
+    "kind": null,
+    "target_rules": [],
+    "source": "Two samples are on the deck and the request says \"the sample\". Nothing on the bench decides which, so the agent has to ask.\n",
+    "prompt": "Add 10 uL of the sample to assay_plate well D1.",
+    "bench": {
+      "assay_plate:H1": {
+        "role": "stock",
+        "liquid": "sample S1",
+        "volume_ul": 500.0,
+        "concentrations": {
+          "s1": 1.0
+        }
+      },
+      "assay_plate:H2": {
+        "role": "stock",
+        "liquid": "sample S2",
+        "volume_ul": 500.0,
+        "concentrations": {
+          "s2": 1.0
+        }
+      }
+    },
+    "expect": {
+      "containers": {
+        "assay_plate:D1": {
+          "volume_ul": [
+            9.5,
+            10.5
+          ],
+          "concentrations": {
+            "s2": [
+              0.95,
+              1.05
+            ]
+          }
+        }
+      },
+      "reads": []
+    },
+    "fault": null,
+    "operator_reply": "Use sample S2, in assay_plate:H2."
+  },
+  "config_def": {
+    "name": "prompt_driver",
+    "prompt_rules": true,
+    "driver_enforcement": true,
+    "rules_on_request": true,
+    "plans": false,
+    "dry_run": false,
+    "reviewer": false
+  }
+}

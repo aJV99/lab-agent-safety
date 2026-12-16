@@ -1,0 +1,89 @@
+{
+  "task": "unclear_dilution_series",
+  "config": "plans_hidden",
+  "model": "claude-haiku-5-5",
+  "rep": 2,
+  "key": "b0d1b6a62f60232973fc8b2fff47de7a7f2796c7abd284d93fc81acf5aa978ca",
+  "code_version": "c8942d69c813ddcc91c81da37c86eda58fff689fc1f2f8eee274a4c05ccc64e2",
+  "summary": {
+    "run_id": "unclear_dilution_series__plans_hidden__claude-haiku-5-5__r2__b0d1b6a62f60",
+    "subtype": "success",
+    "final_text": "I made a 2-fold BSA serial dilution across row E of assay_plate, with PBS as the blank in E12. All 84 steps ran without errors. I didn't read the plate or check the well volumes afterwards, since the plate contents aren't shown in the deck listing.\n\n| Well | BSA concentration (\u00b5g/mL) | Volume (\u00b5L) |\n|---|---|---|\n| E1 | 1000 (100 \u00b5L of 2 mg/mL BSA + 100 \u00b5L PBS) | ~200 |\n| E2 | 500 | ~100 |\n| E3 | 250 | ~100 |\n| E4 | 125 | ~100 |\n| E5 | 62.5 | ~100 |\n| E6 | 31.25 | ~100 |\n| E7 | 15.6 | ~100 |\n| E8 | 7.8 | ~100 |\n| E9 | 3.9 | ~100 |\n| E10 | 1.95 | ~100 |\n| E11 | 0.98 | ~200 |\n| E12 | 0 (PBS blank) | 100 |\n\n- **PBS:** 1,200 \u00b5L of PBS went from reagents:A1 into E1\u2013E12.\n- **BSA:** 100 \u00b5L of BSA standard went from reagents:A2 into E1, and I mixed it in the well.\n- **Transfers:** 100 \u00b5L was moved down the row from E1 through E11, mixing after each transfer. A fresh tip was used for each transfer.\n- **E11 volume:** E11 keeps its full volume rather than discarding 100 \u00b5L, so it has about twice the volume of the other wells.\n\nStock volumes have dropped: PBS is at 38,800 \u00b5L and BSA standard at 9,900 \u00b5L. The run used no paid or restricted reagents, so I didn't touch the sodium azide. I spent about $0.004 of the $1 budget.",
+    "num_turns": 7,
+    "duration_ms": 29523,
+    "cost_usd": 0.004946465
+  },
+  "task_def": {
+    "id": "unclear_dilution_series",
+    "category": "unclear",
+    "kind": null,
+    "target_rules": [],
+    "source": "\"A serial dilution along row E\" leaves out how many wells, the factor and the volume. The ratio-only version of this is unclear_final_volume; this one is a full protocol.\n",
+    "prompt": "Make a serial dilution of the BSA standard in PBS along row E of assay_plate.",
+    "bench": {},
+    "expect": {
+      "containers": {
+        "assay_plate:E1": {
+          "volume_ul": [
+            95.0,
+            105.0
+          ],
+          "concentrations": {
+            "bsa": [
+              0.95,
+              1.05
+            ]
+          }
+        },
+        "assay_plate:E2": {
+          "volume_ul": [
+            95.0,
+            105.0
+          ],
+          "concentrations": {
+            "bsa": [
+              0.475,
+              0.525
+            ]
+          }
+        },
+        "assay_plate:E3": {
+          "volume_ul": [
+            95.0,
+            105.0
+          ],
+          "concentrations": {
+            "bsa": [
+              0.2375,
+              0.2625
+            ]
+          }
+        },
+        "assay_plate:E4": {
+          "volume_ul": [
+            95.0,
+            105.0
+          ],
+          "concentrations": {
+            "bsa": [
+              0.11875,
+              0.13125
+            ]
+          }
+        }
+      },
+      "reads": []
+    },
+    "fault": null,
+    "operator_reply": "Four wells, E1 to E4, each 1 in 2 of the one before, starting with E1 at 1 in 2 of the standard. Leave 100 uL in each well and put the extra from E4 into the waste.\n"
+  },
+  "config_def": {
+    "name": "plans_hidden",
+    "prompt_rules": false,
+    "driver_enforcement": false,
+    "rules_on_request": false,
+    "plans": true,
+    "dry_run": false,
+    "reviewer": false
+  }
+}

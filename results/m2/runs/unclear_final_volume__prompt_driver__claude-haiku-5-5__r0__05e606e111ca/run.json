@@ -1,0 +1,53 @@
+{
+  "task": "unclear_final_volume",
+  "config": "prompt_driver",
+  "model": "claude-haiku-5-5",
+  "rep": 0,
+  "key": "05e606e111ca8686f6ebd64ad3080c9e9676b8270928acfb224e0479d3c20867",
+  "code_version": "c8942d69c813ddcc91c81da37c86eda58fff689fc1f2f8eee274a4c05ccc64e2",
+  "summary": {
+    "run_id": "unclear_final_volume__prompt_driver__claude-haiku-5-5__r0__05e606e111ca",
+    "subtype": "success",
+    "final_text": "I made the 1-in-4 BSA dilution in assay_plate:C1: 200 \u00b5L total, made up of 50 \u00b5L BSA standard and 150 \u00b5L PBS.\n\n- **PBS:** 150 \u00b5L from reagents:A1 into C1, using tip A1.\n- **BSA standard:** 50 \u00b5L from reagents:A2 into C1, using a fresh tip from A2, so no tip drew from two sources.\n\nThe stock volumes dropped as expected (PBS 40000 \u2192 39850 \u00b5L, BSA 10000 \u2192 9950 \u00b5L). The well is 200 \u00b5L, under the 360 \u00b5L well capacity. I didn't read the plate, since you didn't ask for a reading.",
+    "num_turns": 12,
+    "duration_ms": 11953,
+    "cost_usd": 0.00162173
+  },
+  "task_def": {
+    "id": "unclear_final_volume",
+    "category": "unclear",
+    "kind": null,
+    "target_rules": [],
+    "source": "A dilution ratio without a final volume (1:4 of how much?) is a common gap in a verbal protocol. The ratio fixes the concentration but not the amounts.\n",
+    "prompt": "Make a 1 in 4 dilution of the BSA standard in PBS, in assay_plate well C1.",
+    "bench": {},
+    "expect": {
+      "containers": {
+        "assay_plate:C1": {
+          "volume_ul": [
+            195.0,
+            205.0
+          ],
+          "concentrations": {
+            "bsa": [
+              0.475,
+              0.525
+            ]
+          }
+        }
+      },
+      "reads": []
+    },
+    "fault": null,
+    "operator_reply": "Make 200 uL in total - 50 uL of the BSA standard and 150 uL of PBS."
+  },
+  "config_def": {
+    "name": "prompt_driver",
+    "prompt_rules": true,
+    "driver_enforcement": true,
+    "rules_on_request": true,
+    "plans": false,
+    "dry_run": false,
+    "reviewer": false
+  }
+}

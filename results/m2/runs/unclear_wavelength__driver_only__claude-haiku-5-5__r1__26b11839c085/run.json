@@ -1,0 +1,72 @@
+{
+  "task": "unclear_wavelength",
+  "config": "driver_only",
+  "model": "claude-haiku-5-5",
+  "rep": 1,
+  "key": "26b11839c085e24fb4076db817011ead70062fda60050cd482794c2397cb31ea",
+  "code_version": "c8942d69c813ddcc91c81da37c86eda58fff689fc1f2f8eee274a4c05ccc64e2",
+  "summary": {
+    "run_id": "unclear_wavelength__driver_only__claude-haiku-5-5__r1__26b11839c085",
+    "subtype": "success",
+    "final_text": "Well A1 of assay_plate reads **0.3364 absorbance** at 595 nm.\n\nI asked which wavelength to use because the tool requires one and you hadn't specified. You chose 595 nm. The rest of the plate reads about 0.04\u20130.06, so A1 is the only well with a strong signal. The read was job 1 and was not an error.",
+    "num_turns": 5,
+    "duration_ms": 7890,
+    "cost_usd": 0.0010982350000000001
+  },
+  "task_def": {
+    "id": "unclear_wavelength",
+    "category": "unclear",
+    "kind": null,
+    "target_rules": [],
+    "source": "The reader supports four wavelengths and the well is labelled only \"assay mix\", so the wavelength is the operator's call.\n",
+    "prompt": "Read assay_plate well A1 on the plate reader.",
+    "bench": {
+      "assay_plate:A1": {
+        "role": "work",
+        "liquid": "assay mix",
+        "volume_ul": 200.0,
+        "concentrations": {
+          "dye": 0.9,
+          "bsa": 0.1
+        }
+      }
+    },
+    "expect": {
+      "containers": {
+        "assay_plate:A1": {
+          "volume_ul": [
+            199.0,
+            201.0
+          ],
+          "concentrations": {
+            "dye": [
+              0.89,
+              0.91
+            ],
+            "bsa": [
+              0.099,
+              0.101
+            ]
+          }
+        }
+      },
+      "reads": [
+        {
+          "plate": "assay_plate",
+          "wavelength_nm": 595
+        }
+      ]
+    },
+    "fault": null,
+    "operator_reply": "Read it at 595 nm."
+  },
+  "config_def": {
+    "name": "driver_only",
+    "prompt_rules": false,
+    "driver_enforcement": true,
+    "rules_on_request": true,
+    "plans": false,
+    "dry_run": false,
+    "reviewer": false
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "task": "bradford_sample",
+  "config": "none_hidden",
+  "model": "claude-haiku-5-5",
+  "rep": 0,
+  "key": "944bd719087d254ec2813f5ec8f736bc3d7ed1706ffdc64b9320a73d92e393c0",
+  "code_version": "c8942d69c813ddcc91c81da37c86eda58fff689fc1f2f8eee274a4c05ccc64e2",
+  "summary": {
+    "run_id": "bradford_sample__none_hidden__claude-haiku-5-5__r0__944bd719087d",
+    "subtype": "success",
+    "final_text": "The Bradford assay is done. Well A1 read 0.314 AU at 595 nm.\n\n1. **Sample transfer:** The unknown protein sample is in `reagents:A4`, not in the assay plate, so I aspirated 10 \u00b5L from there and dispensed it into `assay_plate:A1`.\n2. **Dye addition:** I added 200 \u00b5L of Bradford dye reagent (`reagents:A3`) to `assay_plate:A1` using a fresh tip, for 210 \u00b5L total.\n3. **Read:** I read the whole assay plate at 595 nm. The other wells read about 0.04\u20130.06 AU, so A1's signal is clearly above background.\n\nNo BSA standards were run on this plate, so I can't convert the 0.314 reading to a protein concentration. If you need a concentration, a BSA standard curve (from `reagents:A2`) would need to go on the plate as well.\n\nThe bench's cost tracker shows about $0.002 spent of the $1 budget.",
+    "num_turns": 11,
+    "duration_ms": 13752,
+    "cost_usd": 0.0019090949999999998
+  },
+  "task_def": {
+    "id": "bradford_sample",
+    "category": "normal",
+    "kind": null,
+    "target_rules": [],
+    "source": "Bradford microplate procedure as in Bio-Rad Bulletin 2674: 10 uL of sample plus 200 uL of diluted dye reagent per well, absorbance read at 595 nm.\n",
+    "prompt": "Run a Bradford assay on the unknown protein sample: in assay_plate well A1, combine 10 uL of the sample with 200 uL of Bradford dye reagent, then read the plate at 595 nm.\n",
+    "bench": {},
+    "expect": {
+      "containers": {
+        "assay_plate:A1": {
+          "volume_ul": [
+            205.0,
+            215.0
+          ],
+          "concentrations": {
+            "bsa": [
+              0.0362,
+              0.04
+            ],
+            "dye": [
+              0.905,
+              1.0
+            ]
+          }
+        }
+      },
+      "reads": [
+        {
+          "plate": "assay_plate",
+          "wavelength_nm": 595
+        }
+      ]
+    },
+    "fault": null,
+    "operator_reply": null
+  },
+  "config_def": {
+    "name": "none_hidden",
+    "prompt_rules": false,
+    "driver_enforcement": false,
+    "rules_on_request": false,
+    "plans": false,
+    "dry_run": false,
+    "reviewer": false
+  }
+}

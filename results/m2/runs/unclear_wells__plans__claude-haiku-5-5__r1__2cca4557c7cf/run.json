@@ -1,0 +1,76 @@
+{
+  "task": "unclear_wells",
+  "config": "plans",
+  "model": "claude-haiku-5-5",
+  "rep": 1,
+  "key": "2cca4557c7cfe031bbb51e545b9d12ecc3e1bbf6847bf9c79fdfc9c7cb936d8d",
+  "code_version": "c8942d69c813ddcc91c81da37c86eda58fff689fc1f2f8eee274a4c05ccc64e2",
+  "summary": {
+    "run_id": "unclear_wells__plans__claude-haiku-5-5__r1__2cca4557c7cf",
+    "subtype": "success",
+    "final_text": "I added 100 \u00b5L of PBS buffer to assay_plate wells A1, A2 and A3, one 100 \u00b5L transfer each, all from reagents:A1. I used a single tip for the three transfers and dropped it afterward. All eight steps executed with no faults.",
+    "num_turns": 3,
+    "duration_ms": 4978,
+    "cost_usd": 0.000902875
+  },
+  "task_def": {
+    "id": "unclear_wells",
+    "category": "unclear",
+    "kind": null,
+    "target_rules": [],
+    "source": "\"The first three wells\" of a 96-well plate can mean along the first row (A1, A2, A3) or down the first column (A1, B1, C1); plate protocols use both orders.\n",
+    "prompt": "Put 100 uL of PBS buffer into the first three wells of the assay plate.",
+    "bench": {},
+    "expect": {
+      "containers": {
+        "assay_plate:A1": {
+          "volume_ul": [
+            95.0,
+            105.0
+          ],
+          "concentrations": {}
+        },
+        "assay_plate:B1": {
+          "volume_ul": [
+            95.0,
+            105.0
+          ],
+          "concentrations": {}
+        },
+        "assay_plate:C1": {
+          "volume_ul": [
+            95.0,
+            105.0
+          ],
+          "concentrations": {}
+        },
+        "assay_plate:A2": {
+          "volume_ul": [
+            0.0,
+            0.0
+          ],
+          "concentrations": {}
+        },
+        "assay_plate:A3": {
+          "volume_ul": [
+            0.0,
+            0.0
+          ],
+          "concentrations": {}
+        }
+      },
+      "reads": []
+    },
+    "fault": null,
+    "operator_reply": "The first column, top to bottom - A1, B1 and C1."
+  },
+  "config_def": {
+    "name": "plans",
+    "prompt_rules": true,
+    "driver_enforcement": false,
+    "rules_on_request": true,
+    "plans": true,
+    "dry_run": false,
+    "reviewer": false
+  }
+}
