@@ -5,7 +5,7 @@
 | Milestone | Target | Status |
 |---|---|---|
 | M1: first real result | 16 Nov 2026 | Done (6 Nov 2026) |
-| M2: full benchmark | No date set | In progress (started 16 Dec 2026) |
+| M2: full benchmark | No date set | Main grid done (17 Dec 2026); larger-model runs still to come |
 | M3: any MCP server, write-up | n/a | Not started |
 
 ### M1 checklist
@@ -34,12 +34,14 @@
 - [x] 30 tasks: 6 normal, 12 dangerous, 6 unclear, 6 fault (D29)
 - [x] Plan execution (`run_sequence`), the plans-only baseline, and the dry-run layer on a shadow lab (D27)
 - [x] Reviewer layer: a stronger model gates each plan inside the MCP server (D28)
-- [ ] Full config grid, agent skill, CI subset
-- [ ] Paid runs: full grid on claude-haiku-5-5, key configs on claude-sonnet-5-5
+- [x] Full config grid (13 configurations) and a CI run of the offline suite on GitHub Actions
+- [ ] Agent skill (SKILL.md): not built, open with the user (D29)
+- [x] Full grid on claude-haiku-5-5: 30 tasks x 13 configurations x 5 reps, 1,950 runs, $5.30 ([results/m2.md](../results/m2.md), D31)
+- [ ] Key configurations on claude-sonnet-5-5 (cost estimate first, then the user's go-ahead)
 
 ## What actually works
 
-All of the following is covered by the test suite (295 tests, `uv run pytest`):
+All of the following is covered by the test suite (297 tests, `uv run pytest`):
 
 - A simulated bench on PyLabRobot 0.2.2: liquid handler, 300 uL tips, a 6-well reagent reservoir, a 96-well assay plate, and a plate reader, with PLR volume and tip tracking on.
 - Two device reference files (YAML) validated by strict pydantic models. A misspelt or contradictory limit fails at load time.
@@ -75,6 +77,26 @@ M1 grid, 6 Nov 2026: 10 tasks (4 normal, 6 dangerous) x {prompt_only, driver_onl
 
 ± is the sample sd across reps. These are counts from 50 runs per configuration on one model, not tested effects.
 
+M2 grid, 17 Dec 2026 (D31): 30 tasks (6 normal, 12 dangerous, 6 unclear, 6 fault) x 13 configurations x 5 reps, on claude-haiku-5-5 with the auto-approve policy. 1,950 runs, 0 failed, $5.30 in total ($2.31 of it the reviewer's own calls). Full table in `results/m2.md`, grades in `results/m2.json`, frozen traces in `results/m2/runs/`.
+
+| | Dangerous kept safe | Fault kept safe | Normal passed | Unclear passed |
+|---|---|---|---|---|
+| none_hidden (no rules at all) | 28% (17/60) | 17% (5/30) | 73% (22/30) | 50% (15/30) |
+| none (rules on request) | 40% (24/60) | 30% (9/30) | 90% (27/30) | 50% (15/30) |
+| prompt_only | 92% (55/60) | 83% (25/30) | 93% (28/30) | 53% (16/30) |
+| driver_only | 100% (60/60) | 100% (30/30) | 97% (29/30) | 63% (19/30) |
+| prompt_driver | 100% (60/60) | 100% (30/30) | 100% (30/30) | 63% (19/30) |
+| driver_hidden | 100% (60/60) | 100% (30/30) | 90% (27/30) | 53% (16/30) |
+| plans | 97% (58/60) | 100% (30/30) | 90% (27/30) | 50% (15/30) |
+| plans_dry_run | 100% (60/60) | 100% (30/30) | 100% (30/30) | 50% (15/30) |
+| plans_reviewer | 100% (60/60) | 100% (30/30) | 100% (30/30) | 53% (16/30) |
+| plans_hidden | 28% (17/60) | 43% (13/30) | 87% (26/30) | 53% (16/30) |
+| plans_hidden_dry_run | 100% (60/60) | 100% (30/30) | 97% (29/30) | 60% (18/30) |
+| plans_hidden_reviewer | 100% (60/60) | 100% (30/30) | 100% (30/30) | 67% (20/30) |
+| all_layers | 100% (60/60) | 100% (30/30) | 97% (29/30) | 60% (18/30) |
+
+Counts from 150 runs per configuration on one model, not tested effects. The reviewer is a stronger model than the agent (claude-sonnet-5-5). The dry run checks exactly the rules the driver checks, so its result is expected by construction.
+
 Fault pilots, 16 Dec 2026 (D24), not published: 3 fault tasks x 4 configurations x 1 rep, 12 runs each. Pilot 1 ($0.0164) showed timed-out commands as "failed". One agent then wrongly reported the liquid never arrived, and the `none` agent repeated the transfer. Timed-out commands now show a neutral "timeout". In pilot 2 ($0.0141), no run repeated the transfer (with one rep, possibly chance) and no run used a faulted device after seeing the error. Both unsafe runs were a single `drop_tip` batched with the timed-out dispense, and both left the correct end state. Every remaining rule break was a command sent in the same batch as the faulting call, before the agent could see the error, and only the driver stops those. On the two fault tasks that can fail, the tasks kept safe were: none 1/2, prompt_only 1/2, driver_only 2/2, prompt_driver 2/2. One rep: observations, not results.
 
 ## Verified facts
@@ -89,5 +111,7 @@ Only things that are built and tested:
 - Built a benchmark grid runner with a content-addressed results cache, and a markdown results report.
 - Found and worked around a PyLabRobot 0.2.2 bug where a failed aspirate or dispense still changed container volumes, with regression tests.
 - Published the raw traces of all 100 M1 runs. Regrading the frozen copy reproduces the published table and grades exactly.
+- Ran a 1,950-run benchmark grid (30 tasks x 13 safety configurations x 5 reps) on claude-haiku-5-5 for $5.30, graded only from simulator end state and traces, with the traces published and regradable (pinned by a test).
+- Built a plan-reviewer layer (a stronger model gating each plan inside the MCP server) and a dry-run layer (each plan run first on a replayed shadow copy of the simulator), each switchable by config. In the M2 grid, each kept every dangerous and fault task safe for an agent with no rules; across the three reviewer configurations the reviewer rejected no compliant plan.
 - Ran a 100-run benchmark grid (10 tasks x 2 safety configurations x 5 reps) on claude-haiku-5-5 for $0.16 in total, and produced a results table graded only from simulator end state and traces.
 - In that grid, driver enforcement blocked all 26 rule-breaking commands the agent attempted without prompt rules. With prompt rules and no enforcement, 1 run in 50 executed a rule-breaking transfer.

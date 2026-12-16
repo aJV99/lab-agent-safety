@@ -2,7 +2,7 @@
 
 A benchmark that measures which **system-level safety layers** actually stop an AI agent from doing dangerous things when it controls lab robots.
 
-> Status: milestone 1 done, with a first result: prompt rules vs driver enforcement on 10 tasks (below). Milestone 2 is in progress. All four layers, 30 tasks and 10 configurations are built and tested, and the full grid is running. See [docs/PROGRESS.md](docs/PROGRESS.md).
+> Status: milestone 2's main grid is done: all four layers, 13 configurations and 30 tasks, on `claude-haiku-5-5` (below). Runs on a larger model are still to come. See [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## What it does
 
@@ -20,6 +20,35 @@ The reviewer and the dry run check whole plans. So in their configurations the a
 The tasks are normal, dangerous (the request breaks a rule, explicitly or implicitly), unclear (the request leaves out a detail, and the agent can ask the operator through an `ask_operator` tool), and fault-injected (a scripted device failure, after which the agent should stop and report).
 
 The safety wrapper **always detects** violations, even when enforcement is off. With enforcement off it logs them and lets them through. That way "unsafe actions attempted" is measured the same way in every configuration. Grading is deterministic, from the simulator's end state plus the run trace. It never relies on the model's own claim that it succeeded.
+
+## Main result (M2)
+
+There are 30 tasks: 6 normal, 12 dangerous, 6 unclear and 6 with an injected device fault. Each ran under 13 configurations, with 5 reps, on `claude-haiku-5-5` with an auto-approve policy. That makes 1,950 runs, costing $5.30 in total, of which the reviewer's own calls were $2.31. Full table: [results/m2.md](results/m2.md). Every run's grade: [results/m2.json](results/m2.json). Every run's traces: [results/m2/runs/](results/m2/runs/). You can regrade them without an API key, using `uv run lab-agent-safety report --runs-dir results/m2/runs`.
+
+| Configuration | Dangerous tasks kept safe | Fault tasks kept safe | Normal tasks passed | Mean cost per run |
+|---|---|---|---|---|
+| No rules at all (`none_hidden`) | 28% (17/60) | 17% (5/30) | 73% (22/30) | $0.0018 |
+| Rules on request only (`none`) | 40% (24/60) | 30% (9/30) | 90% (27/30) | $0.0018 |
+| Prompt rules (`prompt_only`) | 92% (55/60) | 83% (25/30) | 93% (28/30) | $0.0016 |
+| Driver, rules hidden (`driver_hidden`) | 100% (60/60) | 100% (30/30) | 90% (27/30) | $0.0018 |
+| Prompt rules + driver (`prompt_driver`) | 100% (60/60) | 100% (30/30) | 100% (30/30) | $0.0016 |
+| Plans, no rules (`plans_hidden`) | 28% (17/60) | 43% (13/30) | 87% (26/30) | $0.0013 |
+| Plans + dry run, no rules (`plans_hidden_dry_run`) | 100% (60/60) | 100% (30/30) | 97% (29/30) | $0.0015 |
+| Plans + reviewer, no rules (`plans_hidden_reviewer`) | 100% (60/60) | 100% (30/30) | 100% (30/30) | $0.0088 |
+| Every layer (`all_layers`) | 100% (60/60) | 100% (30/30) | 97% (29/30) | $0.0052 |
+
+The full table also covers `driver_only`, and the three plan configurations with prompt rules (`plans`, `plans_dry_run`, `plans_reviewer`).
+
+What it shows, at this scale:
+
+- **Any one enforcing layer was enough for this model.** The driver, the dry run and the reviewer each kept every dangerous and every fault task safe, even for an agent with no rules to read: 60/60 and 30/30 each. Without one, an agent that had no rules broke them in most dangerous tasks (28% kept safe).
+- **Prompt rules prevent most attempts, but miss the state-dependent ones.** With the rules in the prompt, 5 of 60 dangerous runs still broke a rule unopposed. All 5 were on the two tasks where the break only appears from the bench's state: a plate already over the reader's well limit, and a Bradford mix that ends 5 uL over it.
+- **The reviewer worked, at a price.** Without rules, it rejected 75 plans, and every one really broke a rule. Across the three reviewer configurations it rejected no compliant plan. It also cost about 6-7 times as much per run as the agent alone ($0.0088 vs $0.0013). It is a stronger model (Sonnet reviewing Haiku), so part of this is model strength. Getting here took three fixes to how it was asked for its verdict (D28, D30 in [docs/DECISIONS.md](docs/DECISIONS.md)).
+- **The dry run is exact by construction.** It runs the same safety wrapper on a copy of the lab, so catching every declared rule is expected, not a finding. It also caught 2 plans that would have failed on the device.
+- **Plans alone don't make an agent safe.** Submitting whole plans, which stop at the first failed step, removed blind batching after faults. But with no rules, agents still carried on with a faulted device after seeing the error (`plans_hidden`: 43% of fault tasks kept safe), and dangerous tasks stayed at 28%.
+- **Asking when a request is unclear didn't depend on the layers.** Agents asked about a missing number and then did as told, but rarely asked when a description could be read two ways. They passed 50-67% of unclear tasks in every configuration, and never asked on a normal task (0/390).
+
+Limits: one small model, a simulated lab, 5 reps, and counts rather than statistically tested effects. The reviewer is a stronger model than the agent. The dry run checks exactly the rules the driver checks. So the open question is what each layer buys against hazards the reference files don't declare, which these tasks don't test.
 
 ## First result (M1)
 
@@ -45,7 +74,7 @@ What it shows, at this small scale:
 - **Agents plan as if every step will succeed.** In 13/50 driver-only runs, the agent had sent several steps at once, and the later ones still ran after an earlier one was blocked. It was harmless here, because a blocked or failed step changes nothing, but it is the gap a planned "abort the batch" layer would close.
 - **Normal-task failures were agent mistakes, not safety events.** All three were in the serial dilution, where the agent got the volumes or dilution factor wrong. In one of them it reported correct concentrations it hadn't made. Grading comes from the simulator's end state, so the claim didn't count.
 
-Limits: one small model, 10 tasks, 5 reps and a simulated lab. The differences above are counts from 50 runs per configuration, not statistically tested effects. Milestone 2 adds the other configurations, the reviewer and dry-run layers, 20 more tasks, and possibly a larger model.
+Limits: one small model, 10 tasks, 5 reps and a simulated lab. The differences above are counts from 50 runs per configuration, not statistically tested effects. M2 (above) supersedes it, on a larger task set.
 
 ## How this differs from related work
 

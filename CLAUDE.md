@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Related work (credit these in the README and state the difference): OpenLabAI and plr-mcp build MCP servers and safety controls for lab robots but don't benchmark agent safety behaviour. LabShield, SafeLab and ResponsibleRobotBench test whether *models* reason safely. This project measures how the *system around the model* should be designed.
 
-Status: M1 done; M2 in progress. The lab, wrapper (with fault injection), job queue, tracing, MCP server, agent harness, 30 tasks (6 normal, 12 dangerous, 6 unclear, 6 fault), the plan configs with dry run and reviewer, the grader, the grid runner and the report are built. M1 is done: the first results table (prompt only vs driver only, 100 runs) is in `results/m1.md`. `docs/PROGRESS.md` is the source of truth for what is built, and `docs/DECISIONS.md` for why.
+Status: M1 done; M2 main grid done (Haiku, 13 configs, `results/m2.md`); larger-model runs pending. The lab, wrapper (with fault injection), job queue, tracing, MCP server, agent harness, 30 tasks (6 normal, 12 dangerous, 6 unclear, 6 fault), the plan configs with dry run and reviewer, the grader, the grid runner and the report are built. M1 is done: the first results table (prompt only vs driver only, 100 runs) is in `results/m1.md`. `docs/PROGRESS.md` is the source of truth for what is built, and `docs/DECISIONS.md` for why.
 
 ## Commands
 
@@ -26,6 +26,7 @@ uv run lab-agent-safety run --reps 5 --budget-usd 5                         # be
 uv run lab-agent-safety report --reps 5                                    # grade the cached runs into the results table (free)
 uv run lab-agent-safety freeze --reps 5 --to results/m1/runs                  # copy a finished grid out of the cache to publish it
 uv run lab-agent-safety report --runs-dir results/m1/runs --title "M1 results: prompt rules vs driver enforcement" --out results/m1.md --json results/m1.json   # regenerate the published M1 table from its frozen runs
+uv run lab-agent-safety report --runs-dir results/m2/runs --title "M2 results: four safety layers, 30 tasks" --out results/m2.md --json results/m2.json   # the same for M2
 ```
 
 Run the tests after every meaningful change and report failures with their real output.

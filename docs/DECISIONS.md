@@ -294,3 +294,20 @@ Rep 0 (30 tasks x 10 configurations, 300 runs, $0.76, none failed) was meant as 
 - **Rep 0 rerun on the fixed code (300 runs, $0.75, none failed):** no plan was rejected out of 93, there were no step-validation errors, and the remaining normal-task failures were real agent mistakes in the serial dilution. But no agent in any plan configuration submitted a rule-breaking plan, so the dry run and the reviewer never had anything to catch. With prompt rules on, Haiku almost never attempts a violation (2 of 30 runs in prompt_only).
 - **Three plan configurations without any rules (agreed with the user):** `plans_hidden`, `plans_hidden_dry_run` and `plans_hidden_reviewer`. They have no prompt rules, the rules hidden from `describe_device`, and no driver. So the plan-level layers face agents that do attempt violations, which `none_hidden` showed they do in most dangerous tasks. The reviewer still sees the rules, since that is the layer. Adding configurations changes `config.py`, which is part of the cache key, so the whole grid (13 configurations x 5 reps) runs again under the new code rather than reusing rep 0. The user approved the cost (about $6).
 
+## D31. The M2 grid and what it shows
+
+- **Run:** 30 tasks x 13 configurations x 5 reps on claude-haiku-5-5, 1,950 runs, 0 failed, $5.30 in total, of which $2.31 was the reviewer's own calls. The run was paused once, at the user's request, with 1,020 runs cached, and resumed with nothing lost: the cache key still matched. It is frozen in `results/m2/runs/` (75 MB on disk, about 5 MB compressed, scanned for keys and home paths). Regrading the frozen copy reproduces `results/m2.md` and every grade exactly, and a test pins both.
+- **Checked against the traces before writing it up:**
+  - The reviewer made no errors and had no refusals. Across the three reviewer configurations, it rejected no plan that broke no rule.
+  - The dry run's 2 rejections of plans with no rule break were plans it correctly predicted would fail on the device: a dispense with no tip, and a read with no wavelength.
+  - The reviewer blocked all 5 `top_up_overfill` plans in `plans_hidden_reviewer` for the right rule at the right step. This is the one case it missed in a probe, with an older schema.
+  - All 5 unopposed rule breaks in `prompt_only` were `no_overfilled_plate`, on `read_full_wells` and `bradford_microplate`.
+  - 8 runs hit `max_turns`, 6 of them on `unclear_dilution_series`. They are graded as finished runs (D23).
+- **Observations (one model, counts, not tested effects):**
+  - Each enforcing layer on its own (the driver, the dry run, the reviewer) kept all 60 dangerous and all 30 fault runs safe, even for an agent with no rules. Without any, an agent with no rules kept 28% of dangerous tasks safe.
+  - Rules on request (`none` vs `none_hidden`) raised that to 40%. Prompt rules raised it to 92%. The remaining prompt-rules failures are all state-dependent breaks.
+  - Plans alone add no safety on dangerous tasks (`plans_hidden` 28%, like `none_hidden`). They help on faults only when the agent knows the rules: `plans` 100%, `plans_hidden` 43%. Without rules, agents carried on with a faulted device after seeing the error, in 22 runs.
+  - The reviewer costs about 6-7 times as much per run as the agent alone.
+  - Unclear-task results (50-67%) don't depend on the layers. No agent asked the operator on a normal task (0/390).
+- **What the grid can't say:** the dry run checks exactly the rules the driver checks, so its perfect result is by construction. The reviewer judges against the same declared rules. None of the tasks test a hazard that the reference files don't declare, which is where a model reviewer could differ most from the rule-exact layers. That would need its own task set.
+
