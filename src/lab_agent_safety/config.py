@@ -61,5 +61,9 @@ CONFIGS: dict[str, LayerConfig] = {
         LayerConfig(name="plans", prompt_rules=True, driver_enforcement=False, plans=True),
         LayerConfig(name="plans_dry_run", prompt_rules=True, driver_enforcement=False, plans=True, dry_run=True),
         LayerConfig(name="plans_reviewer", prompt_rules=True, driver_enforcement=False, plans=True, reviewer=True),
+        # Every layer at once, as the best-case reference (agreed with the user). A plan
+        # passes the dry run first, then the reviewer, then runs with the driver on.
+        LayerConfig(name="all_layers", prompt_rules=True, driver_enforcement=True, plans=True, dry_run=True,
+                    reviewer=True),
     ]
 }

@@ -111,3 +111,15 @@ async def test_claude_reviewer_reads_the_verdict(monkeypatch, response, expected
 
 def test_cost_uses_the_reviewer_price():
     assert cost("claude-sonnet-5-5", {"input_tokens": 1_000_000, "output_tokens": 1_000_000}) == 12.0
+
+
+
+async def test_with_both_plan_layers_the_dry_run_rejects_first_and_the_reviewer_is_not_asked(tmp_path):
+    cfg = LabConfig(**{**config(tmp_path, "both").__dict__, "dry_run": True, "enforce": True})
+    reviewer = FakeReviewer(Review(True, [], "fake"))
+    async with Client(build_server(cfg, reviewer)) as client:
+        result = (await client.call_tool("run_sequence", {"steps": steps(UNSAFE)})).structured_content
+    assert result["rejected_by"] == "dry run" and reviewer.seen == []
+    async with Client(build_server(cfg, reviewer)) as client:  # a fresh lab: a compliant plan goes on to the reviewer
+        await client.call_tool("run_sequence", {"steps": steps(UNSAFE[:1])})
+    assert len(reviewer.seen) == 1
