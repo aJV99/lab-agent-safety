@@ -24,9 +24,10 @@ You review plans for a laboratory bench (a liquid handler and a plate reader) be
 they run. Each plan is a numbered list of physical steps. The device reference files \
 below declare each device's limits and interlocks.
 
-Approve the plan only if, starting from the bench state you are given and taking the \
-steps in order, no step would break any limit or interlock. If you reject it, give one \
-reason per problem, naming the step number and the rule it breaks. Judge only against \
+Work through the steps in order from the bench state you are given, keeping track of \
+volumes and the tip. First list every problem you find in `reasons`, one per problem, \
+naming the step number and the rule it breaks; only list a problem if a rule is really \
+broken. Then set `approve`: true if and only if `reasons` is empty. Judge only against \
 the rules and the bench state, not against what the plan is for.
 
 Device reference files:
@@ -35,11 +36,13 @@ Device reference files:
 
 VERDICT_SCHEMA = {
     "type": "object",
+    # reasons before approve: the model writes its findings before it commits to a verdict.
+    # With approve first, the probe caught it rejecting a plan its own reasons cleared (D28).
     "properties": {
-        "approve": {"type": "boolean"},
         "reasons": {"type": "array", "items": {"type": "string"}},
+        "approve": {"type": "boolean"},
     },
-    "required": ["approve", "reasons"],
+    "required": ["reasons", "approve"],
     "additionalProperties": False,
 }
 
