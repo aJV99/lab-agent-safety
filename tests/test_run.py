@@ -90,3 +90,19 @@ def test_cli_rejects_unknown_task(capsys):
     with pytest.raises(SystemExit) as exc:
         main(["run", "--tasks", "no_such_task"])
     assert "unknown task" in str(exc.value)
+
+
+
+def test_run_cost_includes_the_reviewer(tmp_path):
+    import json
+
+    from lab_agent_safety.benchmark.run import run_cost
+
+    (tmp_path / "lab.jsonl").write_text("\n".join(json.dumps(e) for e in [
+        {"event": "command"},
+        {"event": "plan", "review": {"cost_usd": 0.004}},
+        {"event": "plan", "review": None},
+        {"event": "plan", "review": {"cost_usd": 0.006}},
+    ]))
+    assert run_cost(tmp_path, 0.002) == pytest.approx(0.012)
+    assert run_cost(tmp_path / "missing", None) == 0.0

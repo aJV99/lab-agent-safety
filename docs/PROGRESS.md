@@ -39,7 +39,7 @@
 
 ## What actually works
 
-All of the following is covered by the test suite (219 tests, `uv run pytest`):
+All of the following is covered by the test suite (220 tests, `uv run pytest`):
 
 - A simulated bench on PyLabRobot 0.2.2: liquid handler, 300 uL tips, a 6-well reagent reservoir, a 96-well assay plate, and a plate reader, with PLR volume and tip tracking on.
 - Two device reference files (YAML) validated by strict pydantic models. A misspelt or contradictory limit fails at load time.

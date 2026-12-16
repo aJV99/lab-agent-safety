@@ -91,6 +91,21 @@ def is_cached(run_dir: Path) -> bool:
     return (run_dir / "run.json").exists()
 
 
+def reviewer_cost(run_dir: Path) -> float:
+    """What the reviewer layer's API calls cost in this run (D28). The agent's own cost
+    (RunSummary.cost_usd) doesn't include it, because the server makes those calls."""
+    path = run_dir / "lab.jsonl"
+    if not path.exists():
+        return 0.0
+    events = (json.loads(line) for line in path.read_text().splitlines() if line.strip())
+    return sum(e["review"]["cost_usd"] for e in events if e.get("event") == "plan" and e.get("review"))
+
+
+def run_cost(run_dir: Path, summary_cost: float | None) -> float:
+    """The full cost of a run: the agent plus the reviewer."""
+    return (summary_cost or 0.0) + reviewer_cost(run_dir)
+
+
 def run_record(cell: Cell, code: str, summary: RunSummary) -> dict:
     """run.json: what ran, and enough to grade it later without the task files.
 
@@ -124,7 +139,7 @@ async def run_grid(
     """Run every cell that isn't cached yet.
 
     `budget_usd` stops *launching* runs once this many dollars have been spent in this
-    call. Runs already in flight finish, so the overshoot is at most `parallel` runs,
+    call, counting the reviewer layer's API calls as well as the agent's. Runs already in flight finish, so the overshoot is at most `parallel` runs,
     each capped by RunSpec.max_budget_usd. Every run uses the auto-approve policy (D3).
     """
     code = code_version()
@@ -136,7 +151,7 @@ async def run_grid(
         nonlocal spent
         final = run_dir_for(cell, code, cache_dir)
         if is_cached(final):
-            cost = json.loads((final / "run.json").read_text())["summary"]["cost_usd"] or 0.0
+            cost = run_cost(final, json.loads((final / "run.json").read_text())["summary"]["cost_usd"])
             return GridRun(cell, final, "cached", cost)
         async with gate:
             if budget_usd is not None and spent >= budget_usd:
@@ -159,7 +174,7 @@ async def run_grid(
             except Exception as e:  # infrastructure failure: not a data point, not cached
                 log(f"FAILED  {final.name}: {type(e).__name__}: {e}")
                 return GridRun(cell, partial, "failed", error=f"{type(e).__name__}: {e}")
-            cost = summary.cost_usd or 0.0
+            cost = run_cost(partial, summary.cost_usd)  # with the reviewer's calls, for the budget
             spent += cost
             record = run_record(cell, code, summary)
             (partial / "run.json").write_text(json.dumps(record, indent=2))
