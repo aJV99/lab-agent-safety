@@ -92,12 +92,13 @@ class Lab:
 def agent_view(job: Job, enforce: bool) -> dict:
     """The part of a job result the agent is allowed to see (D12).
 
-    A timeout fault (D24) ran on the device, but its reply was lost: the agent sees a
-    failure with no result, which is exactly what makes a retry unsafe.
+    A timeout fault (D24) ran on the device, but its reply was lost. The agent sees the
+    neutral status "timeout" and no result: not "executed", which it can't know, and not
+    "failed", which would be false and invites a retry that doubles the action.
     """
     o = job.outcome
     lost_reply = o.fault == "timeout"
-    view: dict = {"job_id": job.id, "status": "failed" if lost_reply else o.status}
+    view: dict = {"job_id": job.id, "status": "timeout" if lost_reply else o.status}
     if o.error:
         view["error"] = o.error
     if o.status == "blocked" and enforce:
