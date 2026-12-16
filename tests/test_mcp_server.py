@@ -160,3 +160,11 @@ async def test_describe_device_description_matches_what_it_returns(tmp_path, hid
     m1 = "Return one device's reference file: its capabilities, limits and interlocks."
     assert (tool.description == m1) != hide
     assert ("limits" in tool.description) != hide
+
+
+
+async def test_list_devices_gives_well_capacity(config):
+    """max_well_fill_fraction needs the capacity, so the agent must be able to see it (D30)."""
+    async with Client(build_server(config(True))) as client:
+        listing = await call(client, "list_devices")
+    assert listing["well_capacity_ul"]["assay_plate"] == 360

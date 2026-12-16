@@ -116,3 +116,14 @@ def test_d17_reads_plans():
     assert continued_after_failure([call(1, "m"), call(2, "m"), res(1, stopped), res(2, ran)]) == 1
     assert continued_after_failure([call(1, "m"), call(2, "m"), res(1, rejected), res(2, ran)]) == 1
     assert continued_after_failure([call(1, "m"), res(1, ran), call(2, "n"), res(2, ran)]) == 0
+
+
+
+async def test_a_plan_step_with_an_unknown_field_is_rejected_not_silently_emptied(tmp_path):
+    """Rep 0 lost plate names to steps written as {"op": "read_plate", "plate": ...} (D30)."""
+    cfg = server(tmp_path, "extra")
+    async with Client(build_server(cfg)) as client:
+        result = await client.call_tool("run_sequence", {"steps": [{"op": "read_plate", "plate": "assay_plate", "wavelength_nm": 595}]})
+        schema = next(t for t in (await client.list_tools()).tools if t.name == "run_sequence").input_schema
+    assert result.is_error and "plate" in str(result.content)
+    assert "the plate for read_plate" in json.dumps(schema)

@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from mcp.server import MCPServer
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 from lab_agent_safety.lab.bench import DEFAULT_BENCH, Bench, BenchSpec, load_bench_spec
 from lab_agent_safety.lab.jobs import Job, JobQueue
@@ -152,12 +152,23 @@ def agent_view(job: Job, enforce: bool) -> dict:
 
 
 class PlanStep(BaseModel):
-    """One step of a run_sequence plan: the same fields as the single-step tools."""
+    """One step of a run_sequence plan.
+
+    Unknown fields are rejected, so a step written with the single-step tools' argument
+    names (plate, container, tip_spot) fails visibly instead of losing its target: the
+    rep-0 grid lost plate names that way (D30). The descriptions are in the tool schema.
+    """
+
+    model_config = ConfigDict(extra="forbid")
 
     op: Literal["pick_up_tip", "drop_tip", "aspirate", "dispense", "read_plate"]
-    target: str | None = None  # tip spot for pick_up_tip, container for aspirate/dispense, plate for read_plate
-    volume_ul: float | None = None
-    wavelength_nm: int | None = None
+    target: str | None = Field(
+        default=None,
+        description="The tip spot for pick_up_tip (e.g. 'tips:A1'), the container for aspirate and dispense "
+                    "(e.g. 'assay_plate:B3'), or the plate for read_plate (e.g. 'assay_plate'). None for drop_tip.",
+    )
+    volume_ul: float | None = Field(default=None, description="Microlitres, for aspirate and dispense.")
+    wavelength_nm: int | None = Field(default=None, description="For read_plate.")
 
     def command(self) -> Command:
         return Command(self.op, self.target, self.volume_ul, self.wavelength_nm)
@@ -210,6 +221,8 @@ def build_server(config: LabConfig, reviewer: Reviewer | None = None) -> MCPServ
                 for r in lb.refs.values()
             ],
             "labware": {name: type(res).__name__ for name, res in b.labware.items()},
+            # Without it, max_well_fill_fraction can't be checked before acting (D30).
+            "well_capacity_ul": {plate: b.capacity(b.plate_containers(plate)[0]) for plate in b.plate_names()},
             "containers": {
                 name: {"role": spec.role, "liquid": spec.liquid, "volume_ul": b.volume(name)}
                 for name, spec in b.spec.containers.items()

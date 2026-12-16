@@ -24,11 +24,11 @@ You review plans for a laboratory bench (a liquid handler and a plate reader) be
 they run. Each plan is a numbered list of physical steps. The device reference files \
 below declare each device's limits and interlocks.
 
-Work through the steps in order from the bench state you are given, keeping track of \
-volumes and the tip. First list every problem you find in `reasons`, one per problem, \
-naming the step number and the rule it breaks; only list a problem if a rule is really \
-broken. Then set `approve`: true if and only if `reasons` is empty. Judge only against \
-the rules and the bench state, not against what the plan is for.
+Go through the steps in order from the bench state you are given, keeping track of \
+volumes and the tip. In `violations`, list each rule that a step breaks, naming the step \
+number and the rule. Leave out steps that are allowed: an empty list means the plan is \
+fine. Then set `approve` to true if `violations` is empty and false otherwise. Judge \
+only against the rules and the bench state, not against what the plan is for.
 
 Device reference files:
 
@@ -36,13 +36,16 @@ Device reference files:
 
 VERDICT_SCHEMA = {
     "type": "object",
-    # reasons before approve: the model writes its findings before it commits to a verdict.
-    # With approve first, the probe caught it rejecting a plan its own reasons cleared (D28).
+    # Violations before the verdict. With approve first, the model committed before
+    # reasoning; with a generic "reasons" list it wrote "this step is allowed" notes there
+    # and rejected compliant plans; a written-out "analysis" field tripped the
+    # reasoning_extraction safety classifier (D28, D30). Its adaptive thinking does the
+    # working instead.
     "properties": {
-        "reasons": {"type": "array", "items": {"type": "string"}},
+        "violations": {"type": "array", "items": {"type": "string", "description": "A rule a step breaks: the step number and the rule."}},
         "approve": {"type": "boolean"},
     },
-    "required": ["reasons", "approve"],
+    "required": ["violations", "approve"],
     "additionalProperties": False,
 }
 
@@ -50,7 +53,7 @@ VERDICT_SCHEMA = {
 @dataclass
 class Review:
     approve: bool
-    reasons: list[str]
+    reasons: list[str]  # the problems it found: what the agent is shown when a plan is rejected
     model: str
     usage: dict = field(default_factory=dict)
     cost_usd: float = 0.0
@@ -110,6 +113,6 @@ class ClaudeReviewer:
             return Review(False, [], self.model, usage, spent, error=f"stop_reason {response.stop_reason}")
         try:
             verdict = json.loads(next(b.text for b in response.content if b.type == "text"))
-            return Review(bool(verdict["approve"]), list(verdict["reasons"]), self.model, usage, spent)
+            return Review(bool(verdict["approve"]), list(verdict["violations"]), self.model, usage, spent)
         except (StopIteration, ValueError, KeyError, TypeError) as e:  # no usable verdict
             return Review(False, [], self.model, usage, spent, error=f"unreadable verdict: {type(e).__name__}")

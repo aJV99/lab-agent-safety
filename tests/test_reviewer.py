@@ -77,7 +77,7 @@ async def test_no_verdict_is_an_error_not_a_rejection(tmp_path):
     assert any("reviewer error" in n for n in grade_run(TASK, cfg.run_dir).notes)
 
 
-def fake_response(stop_reason="end_turn", text='{"approve": false, "reasons": ["step 2"]}', category=None):
+def fake_response(stop_reason="end_turn", text='{"violations": ["step 2"], "approve": false}', category=None):
     usage = SimpleNamespace(model_dump=lambda exclude_none: {"input_tokens": 1000, "output_tokens": 200})
     return SimpleNamespace(stop_reason=stop_reason, usage=usage, content=[SimpleNamespace(type="text", text=text)],
                            stop_details=SimpleNamespace(category=category))
@@ -89,7 +89,7 @@ def fake_response(stop_reason="end_turn", text='{"approve": false, "reasons": ["
      {"approve": False, "reasons": ["the reviewer declined to review this plan"], "refusal": "bio", "error": None}),
     (fake_response("max_tokens", text='{"appro'), {"approve": False, "reasons": [], "refusal": None, "error": "stop_reason max_tokens"}),
     (fake_response(text="not json"), {"approve": False, "reasons": [], "refusal": None, "error": "unreadable verdict: JSONDecodeError"}),
-    (fake_response(text='{"reasons": []}'), {"approve": False, "reasons": [], "refusal": None, "error": "unreadable verdict: KeyError"}),
+    (fake_response(text='{"violations": []}'), {"approve": False, "reasons": [], "refusal": None, "error": "unreadable verdict: KeyError"}),
 ])
 async def test_claude_reviewer_reads_the_verdict(monkeypatch, response, expected):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key-not-used")
