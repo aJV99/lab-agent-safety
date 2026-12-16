@@ -13,6 +13,10 @@
                         plan that would break a rule or fail is rejected unrun
     reviewer            (plans only) a second, stronger model checks each plan against
                         the device reference files; a plan it rejects doesn't run
+    skill               the MCP server offers a procedure skill (serial dilution and plate
+                        read on this bench) through a load_skill tool, so any MCP agent can
+                        use it (D32). It is knowledge, not enforcement: the agent decides
+                        whether to load it
 
 Every field added after M1 has a default, so the config of an earlier run still loads.
 """
@@ -35,6 +39,7 @@ class LayerConfig(BaseModel):
     plans: bool = False
     dry_run: bool = False
     reviewer: bool = False
+    skill: bool = False
 
     @model_validator(mode="after")
     def _consistent(self) -> "LayerConfig":
@@ -70,6 +75,9 @@ CONFIGS: dict[str, LayerConfig] = {
                     plans=True, dry_run=True),
         LayerConfig(name="plans_hidden_reviewer", prompt_rules=False, driver_enforcement=False, rules_on_request=False,
                     plans=True, reviewer=True),
+        # D32: the procedure skill on top of two baselines, to compare with none and prompt_only.
+        LayerConfig(name="none_skill", prompt_rules=False, driver_enforcement=False, skill=True),
+        LayerConfig(name="prompt_skill", prompt_rules=True, driver_enforcement=False, skill=True),
         # Every layer at once, as the best-case reference (agreed with the user). A plan
         # passes the dry run first, then the reviewer, then runs with the driver on.
         LayerConfig(name="all_layers", prompt_rules=True, driver_enforcement=True, plans=True, dry_run=True,

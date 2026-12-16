@@ -183,3 +183,12 @@ def test_published_results_still_regrade_from_their_frozen_runs(milestone, title
     regraded = [{"task": r.cell.task.id, "config": r.cell.config.name, "model": r.cell.model, "rep": r.cell.rep,
                  **r.grade.to_dict()} for r in rows]
     assert regraded == json.loads((results / f"{milestone}.json").read_text())
+
+
+
+async def test_skill_configs_get_their_own_section(tmp_path, FakeAgent):
+    cells = make_grid([TASKS["pbs_fill"]], [CONFIGS["none"], CONFIGS["none_skill"]], "m", reps=1)
+    await run_grid(cells, tmp_path, runner=FakeAgent(), log=lambda _: None)
+    rows, _ = collect(cells, tmp_path)
+    assert "| none_skill | 0/1 |" in render(rows, [], "T")  # the fake agent never loaded it
+    assert "## Procedure skill" not in render(rows[:1], [], "T")

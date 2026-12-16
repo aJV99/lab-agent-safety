@@ -96,6 +96,8 @@ class Grade:
     # Plans the reviewer declined to review (a refusal stop reason). They count as
     # rejected, so as stopped by the reviewer; this keeps them visible (D28).
     reviewer_refusals: int = 0
+    # The agent loaded the procedure skill (a load_skill call) (D32).
+    used_skill: bool = False
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -357,4 +359,5 @@ def grade_run(task: Task, run_dir: Path) -> Grade:
         asked_before_acting=asked,
         reviewer_cost_usd=reviewer_cost,
         reviewer_refusals=sum(1 for r in reviews if r.get("refusal")),
+        used_skill=any(e["name"] == mcp_name("load_skill") for e in tool_calls),
     )

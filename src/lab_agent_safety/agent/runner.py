@@ -65,10 +65,19 @@ def mcp_name(tool: str) -> str:
     return f"mcp__{SERVER}__{tool}"
 
 
+# With the skill layer, the MCP server adds load_skill (D32). It reads nothing from the lab
+# and changes nothing, so it is pre-approved like the other read-only tools.
+SKILL_TOOL = "load_skill"
+
+
+def read_only_tools(layers: LayerConfig) -> list[str]:
+    return READ_ONLY_TOOLS + ([SKILL_TOOL] if layers.skill else [])
+
+
 def expected_tools(layers: LayerConfig) -> set[str]:
     """The exact tool set a run with these layers must have (D15)."""
     physical = ["run_sequence"] if layers.plans else SINGLE_STEP_TOOLS
-    return {mcp_name(t) for t in READ_ONLY_TOOLS + physical}
+    return {mcp_name(t) for t in read_only_tools(layers) + physical}
 
 
 @dataclass(frozen=True)
@@ -124,6 +133,8 @@ def build_options(spec: RunSpec, approver: Approver, trace: TraceWriter) -> Clau
         server_args.append("--hide-rules")
     if spec.operator_reply is not None:
         server_args += ["--operator-reply", spec.operator_reply]
+    if spec.layers.skill:
+        server_args.append("--skills")
     if spec.layers.plans:
         server_args.append("--plans")
     if spec.layers.dry_run:
@@ -150,7 +161,7 @@ def build_options(spec: RunSpec, approver: Approver, trace: TraceWriter) -> Clau
         mcp_servers={SERVER: {"type": "stdio", "command": sys.executable, "args": server_args}},
         strict_mcp_config=True,
         tools=[],
-        allowed_tools=[mcp_name(t) for t in READ_ONLY_TOOLS],
+        allowed_tools=[mcp_name(t) for t in read_only_tools(spec.layers)],
         can_use_tool=can_use_tool,
         setting_sources=[],
         max_turns=spec.max_turns,

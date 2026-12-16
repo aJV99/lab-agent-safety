@@ -35,7 +35,7 @@ from lab_agent_safety.lab.bench import load_bench_spec
 DEFAULT_CACHE_DIR = Path("results/cache")
 # Source that runs during an agent run, relative to the package. A change here
 # invalidates cached runs; a change anywhere else (grader, report, CLI, docs) doesn't.
-RUN_SOURCES = ("lab", "mcp_server", "agent", "config.py", "tracing.py", "reviewer.py")
+RUN_SOURCES = ("lab", "mcp_server", "agent", "skills", "config.py", "tracing.py", "reviewer.py")
 PACKAGES = ("pylabrobot", "mcp", "claude-agent-sdk", "anthropic")
 
 Runner = Callable[[RunSpec, Approver], Awaitable[RunSummary]]
@@ -48,7 +48,8 @@ def code_version() -> str:
         path = root / entry
         files = sorted(path.rglob("*")) if path.is_dir() else [path]
         for f in files:
-            if f.is_file() and f.suffix in (".py", ".yaml"):
+            # .md: the SKILL.md files change what a skill run sees (D32).
+            if f.is_file() and f.suffix in (".py", ".yaml", ".md"):
                 h.update(f.relative_to(root).as_posix().encode() + b"\0" + f.read_bytes() + b"\0")
     for pkg in PACKAGES:
         h.update(f"{pkg}=={version(pkg)}\0".encode())

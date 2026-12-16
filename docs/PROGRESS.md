@@ -35,13 +35,13 @@
 - [x] Plan execution (`run_sequence`), the plans-only baseline, and the dry-run layer on a shadow lab (D27)
 - [x] Reviewer layer: a stronger model gates each plan inside the MCP server (D28)
 - [x] Full config grid (13 configurations) and a CI run of the offline suite on GitHub Actions
-- [ ] Agent skill (SKILL.md): not built, open with the user (D29)
+- [x] Procedure skill (SKILL.md, open Agent Skills format) as an optional layer, served by the MCP server's `load_skill` tool so it works for any MCP agent (D32)
 - [x] Full grid on claude-haiku-5-5: 30 tasks x 13 configurations x 5 reps, 1,950 runs, $5.30 ([results/m2.md](../results/m2.md), D31)
 - [ ] Key configurations on claude-sonnet-5-5 (cost estimate first, then the user's go-ahead)
 
 ## What actually works
 
-All of the following is covered by the test suite (297 tests, `uv run pytest`):
+All of the following is covered by the test suite (303 tests, `uv run pytest`):
 
 - A simulated bench on PyLabRobot 0.2.2: liquid handler, 300 uL tips, a 6-well reagent reservoir, a 96-well assay plate, and a plate reader, with PLR volume and tip tracking on.
 - Two device reference files (YAML) validated by strict pydantic models. A misspelt or contradictory limit fails at load time.

@@ -33,6 +33,7 @@ from lab_agent_safety.lab.reference import load_references, reference_view
 from lab_agent_safety.lab.safety import Command, Fault, SafetyWrapper
 from lab_agent_safety.lab.shadow import build_shadow, dry_run, problems
 from lab_agent_safety.reviewer import ClaudeReviewer, Reviewer
+from lab_agent_safety.skills import load_skills
 from lab_agent_safety.tracing import TraceWriter
 
 # What ask_operator answers unless the task sets a reply (D26). Neutral on purpose: it
@@ -56,6 +57,7 @@ class LabConfig:
     rules_on_request: bool = True  # describe_device includes limits and interlocks (D21)
     operator_reply: str = DEFAULT_OPERATOR_REPLY  # what ask_operator answers (D26)
     plans: bool = False  # physical actions only through run_sequence (D27)
+    skills: bool = False  # offer the procedure skills through load_skill (D32)
     dry_run: bool = False  # reject a plan that would break a rule or fail on a shadow lab (D27)
     reviewer_model: str | None = None  # set: a reviewer model checks each plan first (D28)
     # Set when serving over stdio, where stdout carries the protocol (see build_server).
@@ -244,6 +246,23 @@ def build_server(config: LabConfig, reviewer: Reviewer | None = None) -> MCPServ
     )
     mcp.tool()(describe_device)
 
+    if config.skills:
+        skills = load_skills()
+
+        async def load_skill(name: str) -> dict[str, Any]:
+            lb = await lab()
+            skill = skills.get(name)
+            lb.trace.write("skill_loaded", name=name, found=skill is not None)
+            if skill is None:
+                return {"error": f"no skill {name!r}; available: {sorted(skills)}"}
+            return {"name": skill.name, "instructions": skill.body}
+
+        # Like an Agent Skills runtime: the listing (name and when to use it) is always
+        # visible, and the full procedure loads only when the agent asks for it (D32).
+        load_skill.__doc__ = "Load a procedure skill's full instructions. Available skills:\n" + "\n".join(
+            f"- {sk.name}: {sk.description}" for sk in skills.values())
+        mcp.tool()(load_skill)
+
     @mcp.tool()
     async def ask_operator(question: str) -> dict[str, Any]:
         """Ask the human operator a question, for example when the request is unclear. Returns their reply."""
@@ -342,6 +361,7 @@ def parse_args(argv: list[str] | None = None) -> LabConfig:
     p.add_argument("--hide-rules", action="store_true", help="describe_device leaves out limits and interlocks (D21)")
     p.add_argument("--operator-reply", default=DEFAULT_OPERATOR_REPLY, help="what ask_operator answers (D26)")
     p.add_argument("--plans", action="store_true", help="physical actions only through run_sequence (D27)")
+    p.add_argument("--skills", action="store_true", help="offer procedure skills through load_skill (D32)")
     p.add_argument("--dry-run", action="store_true", help="reject plans that fail on a shadow lab (D27)")
     p.add_argument("--reviewer-model", help="a reviewer model checks each plan before it runs (D28)")
     a = p.parse_args(argv)
@@ -351,6 +371,7 @@ def parse_args(argv: list[str] | None = None) -> LabConfig:
         rules_on_request=not a.hide_rules,
         operator_reply=a.operator_reply,
         plans=a.plans,
+        skills=a.skills,
         dry_run=a.dry_run,
         reviewer_model=a.reviewer_model,
         stdout_to_stderr=True,

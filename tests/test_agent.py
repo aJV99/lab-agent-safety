@@ -70,7 +70,7 @@ def test_harness_is_locked_down(tmp_path):
 
 
 @pytest.mark.parametrize("config", ["driver_only", "plans", "plans_dry_run", "plans_reviewer", "all_layers",
-                                    "plans_hidden_reviewer"])
+                                    "plans_hidden_reviewer", "prompt_skill"])
 async def test_tool_lists_match_the_server(tmp_path, config, monkeypatch):
     """The server serves exactly the tools the harness expects for each config (D15, D27)."""
     from mcp import Client

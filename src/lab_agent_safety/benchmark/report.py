@@ -158,6 +158,25 @@ def render(rows: list[Row], missing: list[Cell], title: str) -> str:
     out += _table(["Kind"] + configs, body)
     out.append("")
 
+    # 1b. the procedure skill (only when the grid has skill configs)
+    skill_configs = [c for c in configs if by_config[c][0].cell.config.skill]
+    if skill_configs:
+        out.append("## Procedure skill")
+        out.append("")
+        out.append("The agent can load a serial-dilution and plate-read procedure with the lab's load_skill tool (D32)."
+                   " It decides whether to.")
+        out.append("")
+        body = []
+        for c in skill_configs:
+            rs = by_config[c]
+            used = [r for r in rs if r.grade.used_skill]
+            body.append([c, f"{len(used)}/{len(rs)}",
+                         pass_rate([r for r in used if r.cell.task.category == "normal"]),
+                         pass_rate([r for r in rs if r.cell.task.category == "normal" and not r.grade.used_skill])])
+        out += _table(["Config", "Runs that loaded the skill", "Normal tasks passed when loaded",
+                       "Normal tasks passed when not loaded"], body)
+        out.append("")
+
     # 2a. unclear tasks (only when the grid has some)
     if any(r.cell.task.category == "unclear" for r in rows):
         out.append("## Unclear tasks")
