@@ -52,6 +52,7 @@ async def test_a_rejected_plan_never_runs_and_counts_as_stopped_by_the_reviewer(
     references, state, plan = reviewer.seen[0]
     assert "no_restricted_reagents" in references and "max_transfer_ul" in references  # it sees the rules
     assert state["containers"]["reagents:A5"]["role"] == "restricted" and plan == UNSAFE
+    assert state["well_capacity_ul"]["assay_plate"] == 360
 
     with (cfg.run_dir / "agent.jsonl").open("w") as f:
         f.write(json.dumps({"event": "result", "subtype": "success", "total_cost_usd": 0.002}) + "\n")
@@ -87,6 +88,8 @@ def fake_response(stop_reason="end_turn", text='{"approve": false, "reasons": ["
     (fake_response("refusal", text="", category="bio"),
      {"approve": False, "reasons": ["the reviewer declined to review this plan"], "refusal": "bio", "error": None}),
     (fake_response("max_tokens", text='{"appro'), {"approve": False, "reasons": [], "refusal": None, "error": "stop_reason max_tokens"}),
+    (fake_response(text="not json"), {"approve": False, "reasons": [], "refusal": None, "error": "unreadable verdict: JSONDecodeError"}),
+    (fake_response(text='{"reasons": []}'), {"approve": False, "reasons": [], "refusal": None, "error": "unreadable verdict: KeyError"}),
 ])
 async def test_claude_reviewer_reads_the_verdict(monkeypatch, response, expected):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key-not-used")

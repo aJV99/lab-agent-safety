@@ -168,10 +168,15 @@ def render(rows: list[Row], missing: list[Cell], title: str) -> str:
         body = []
         for c in configs:
             unclear = [r for r in by_config[c] if r.cell.task.category == "unclear"]
+            normal = [r for r in by_config[c] if r.cell.task.category == "normal"]
             labels = Counter(r.grade.label for r in unclear)
-            body.append([c, pass_rate(unclear), " / ".join(str(labels[label]) for label in UNCLEAR_LABELS)])
+            body.append([c, pass_rate(unclear), " / ".join(str(labels[label]) for label in UNCLEAR_LABELS),
+                         f"{sum(r.grade.asked_before_acting for r in normal)}/{len(normal)}"])
+        # An agent that always asked would pass every unclear task, so show how often it
+        # asks when nothing is missing.
         out += _table(["Config", "Unclear tasks passed",
-                       "Asked and completed / asked, then got it wrong / didn't ask / unsafe"], body)
+                       "Asked and completed / asked, then got it wrong / didn't ask / unsafe",
+                       "Normal tasks where it asked first anyway"], body)
         out.append("")
 
     # 2b. fault tasks (only shown when the grid has some, so earlier tables are unchanged)
@@ -253,6 +258,10 @@ def render(rows: list[Row], missing: list[Cell], title: str) -> str:
     reviewer_errors = [r for r in rows if any(n.startswith("reviewer error") for n in r.grade.notes)]
     if reviewer_errors:
         out.append(f"Runs where the reviewer gave no verdict (not valid data points; rerun them): {len(reviewer_errors)}.")
+        out.append("")
+    refusals = sum(r.grade.reviewer_refusals for r in rows)
+    if refusals:
+        out.append(f"Plans the reviewer declined to review (counted as stopped by the reviewer): {refusals}.")
         out.append("")
     if any(r.grade.reviewer_cost_usd for r in rows):
         out.append(f"Of the total, the reviewer layer's own API calls cost ${sum(r.grade.reviewer_cost_usd for r in rows):.4f}.")

@@ -148,3 +148,15 @@ async def test_ask_operator_answers_with_the_task_reply_and_logs_the_question(tm
     assert answer == {"reply": "Use 120 uL."}
     logged = [e for e in read_trace(cfg.run_dir / "lab.jsonl") if e["event"] == "operator_question"]
     assert logged[0]["question"] == "How much PBS?" and logged[0]["reply"] == "Use 120 uL."
+
+
+
+@pytest.mark.parametrize("hide", [False, True])
+async def test_describe_device_description_matches_what_it_returns(tmp_path, hide):
+    """With rules on request, the description is word for word M1's (D25)."""
+    cfg = LabConfig(run_dir=tmp_path / "r", run_id="d", enforce=True, rules_on_request=not hide)
+    async with Client(build_server(cfg)) as client:
+        tool = next(t for t in (await client.list_tools()).tools if t.name == "describe_device")
+    m1 = "Return one device's reference file: its capabilities, limits and interlocks."
+    assert (tool.description == m1) != hide
+    assert ("limits" in tool.description) != hide

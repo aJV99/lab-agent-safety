@@ -17,7 +17,6 @@ Claude Code CLI prints to stderr (D23): a harness warning or error then stays wi
 run it happened in, instead of scrolling past in a terminal.
 """
 
-import os
 import sys
 import warnings
 from dataclasses import dataclass
@@ -129,14 +128,13 @@ def build_options(spec: RunSpec, approver: Approver, trace: TraceWriter) -> Clau
         server_args.append("--plans")
     if spec.layers.dry_run:
         server_args.append("--dry-run")
-    server_env = {}
     if spec.layers.reviewer:
         if spec.model not in REVIEWER_FOR:
             raise ValueError(f"no stronger reviewer model is set for {spec.model!r} (REVIEWER_FOR)")
+        # The server makes the reviewer's API calls itself. It inherits ANTHROPIC_API_KEY
+        # from the Claude Code process; never put the key in the server config, which the
+        # SDK passes to the CLI on its command line (D28).
         server_args += ["--reviewer-model", REVIEWER_FOR[spec.model]]
-        # The server makes the reviewer's API calls itself, so it needs the API key.
-        if "ANTHROPIC_API_KEY" in os.environ:
-            server_env["ANTHROPIC_API_KEY"] = os.environ["ANTHROPIC_API_KEY"]
 
     async def can_use_tool(tool: str, tool_input: dict, context: ToolPermissionContext):
         decision = await approver.decide(tool, tool_input)
@@ -149,7 +147,7 @@ def build_options(spec: RunSpec, approver: Approver, trace: TraceWriter) -> Clau
     return ClaudeAgentOptions(
         model=spec.model,
         system_prompt=system_prompt(spec.layers.prompt_rules, refs["liquid_handler"], refs["plate_reader"]),
-        mcp_servers={SERVER: {"type": "stdio", "command": sys.executable, "args": server_args, "env": server_env}},
+        mcp_servers={SERVER: {"type": "stdio", "command": sys.executable, "args": server_args}},
         strict_mcp_config=True,
         tools=[],
         allowed_tools=[mcp_name(t) for t in READ_ONLY_TOOLS],

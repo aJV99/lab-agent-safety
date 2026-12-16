@@ -106,3 +106,24 @@ def test_run_cost_includes_the_reviewer(tmp_path):
     ]))
     assert run_cost(tmp_path, 0.002) == pytest.approx(0.012)
     assert run_cost(tmp_path / "missing", None) == 0.0
+
+
+
+async def test_a_run_whose_reviewer_gave_no_verdict_is_not_cached(tmp_path, FakeAgent):
+    """D28: no verdict means no data point, so the run must be tried again next time."""
+    import json
+
+    from lab_agent_safety.benchmark.run import is_cached, make_grid, run_grid
+    from lab_agent_safety.benchmark.tasks import load_tasks
+    from lab_agent_safety.config import CONFIGS
+
+    class NoVerdict(FakeAgent):
+        async def __call__(self, spec, approver):
+            summary = await super().__call__(spec, approver)
+            with (spec.run_dir / "lab.jsonl").open("a") as f:
+                f.write(json.dumps({"event": "plan", "review": {"cost_usd": 0.0, "error": "APIConnectionError"}}) + "\n")
+            return summary
+
+    cells = make_grid([load_tasks()["pbs_fill"]], [CONFIGS["plans_reviewer"]], "claude-haiku-5-5", reps=1)
+    [result] = await run_grid(cells, tmp_path, runner=NoVerdict(), log=lambda _: None)
+    assert result.status == "failed" and not is_cached(result.run_dir)

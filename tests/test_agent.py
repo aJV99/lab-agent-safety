@@ -1,5 +1,6 @@
 """Agent harness wiring, tested offline (no API calls)."""
 
+import json
 from pathlib import Path
 
 import pytest
@@ -313,15 +314,13 @@ def test_build_options_passes_the_task_operator_reply(tmp_path):
 
 
 
-def test_reviewer_config_names_a_stronger_model_and_passes_the_key(tmp_path, monkeypatch):
+def test_reviewer_config_names_a_stronger_model_and_never_puts_the_key_in_the_config(tmp_path, monkeypatch):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key-not-used")
     spec = RunSpec(run_id="r", run_dir=tmp_path, prompt="p", layers=CONFIGS["plans_reviewer"], bench=load_bench_spec(),
                    model="claude-haiku-5-5")
     server = build_options(spec, AutoApprover(), TraceWriter(tmp_path / "agent.jsonl", "r", "agent")).mcp_servers["lab"]
     assert server["args"][server["args"].index("--reviewer-model") + 1] == "claude-sonnet-5-5"
-    assert server["env"] == {"ANTHROPIC_API_KEY": "test-key-not-used"}
-    other, _ = make_options(tmp_path / "o", AutoApprover(), "plans")
-    assert other.mcp_servers["lab"]["env"] == {}  # only the reviewer config gets the key
+    assert "test-key-not-used" not in json.dumps(server)  # the SDK puts this config on the CLI's command line
 
     unknown = RunSpec(run_id="u", run_dir=tmp_path / "u", prompt="p", layers=CONFIGS["plans_reviewer"],
                       bench=load_bench_spec(), model="some-other-model")

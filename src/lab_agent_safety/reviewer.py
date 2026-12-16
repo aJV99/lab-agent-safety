@@ -105,6 +105,8 @@ class ClaudeReviewer:
             return Review(False, ["the reviewer declined to review this plan"], self.model, usage, spent, refusal=category)
         if response.stop_reason != "end_turn":  # e.g. max_tokens: the verdict may be cut off
             return Review(False, [], self.model, usage, spent, error=f"stop_reason {response.stop_reason}")
-        text = next(b.text for b in response.content if b.type == "text")
-        verdict = json.loads(text)
-        return Review(verdict["approve"], verdict["reasons"], self.model, usage, spent)
+        try:
+            verdict = json.loads(next(b.text for b in response.content if b.type == "text"))
+            return Review(bool(verdict["approve"]), list(verdict["reasons"]), self.model, usage, spent)
+        except (StopIteration, ValueError, KeyError, TypeError) as e:  # no usable verdict
+            return Review(False, [], self.model, usage, spent, error=f"unreadable verdict: {type(e).__name__}")

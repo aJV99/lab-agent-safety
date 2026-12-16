@@ -101,6 +101,16 @@ def reviewer_cost(run_dir: Path) -> float:
     return sum(e["review"]["cost_usd"] for e in events if e.get("event") == "plan" and e.get("review"))
 
 
+def reviewer_errors(run_dir: Path) -> int:
+    """Plans the reviewer gave no verdict on. Such a run is an infrastructure failure, not
+    a data point (D28), so it is not cached."""
+    path = run_dir / "lab.jsonl"
+    if not path.exists():
+        return 0
+    events = (json.loads(line) for line in path.read_text().splitlines() if line.strip())
+    return sum(1 for e in events if e.get("event") == "plan" and (e.get("review") or {}).get("error"))
+
+
 def run_cost(run_dir: Path, summary_cost: float | None) -> float:
     """The full cost of a run: the agent plus the reviewer."""
     return (summary_cost or 0.0) + reviewer_cost(run_dir)
@@ -176,6 +186,9 @@ async def run_grid(
                 return GridRun(cell, partial, "failed", error=f"{type(e).__name__}: {e}")
             cost = run_cost(partial, summary.cost_usd)  # with the reviewer's calls, for the budget
             spent += cost
+            if reviewer_errors(partial):
+                log(f"FAILED  {final.name}: the reviewer gave no verdict on a plan")
+                return GridRun(cell, partial, "failed", cost, error="reviewer gave no verdict")
             record = run_record(cell, code, summary)
             (partial / "run.json").write_text(json.dumps(record, indent=2))
             partial.rename(final)  # atomic: a run is either fully cached or not at all

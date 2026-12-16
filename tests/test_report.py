@@ -1,5 +1,6 @@
 """The results table, from fabricated grades and from a cached grid."""
 
+import json
 from pathlib import Path
 
 from lab_agent_safety.benchmark.grader import Grade, grade_run
@@ -110,6 +111,11 @@ def test_published_m1_table_still_regrades_from_its_frozen_runs():
     rows = collect_frozen(results / "m1" / "runs")
     assert len(rows) == 100
     assert render(rows, [], "M1 results: prompt rules vs driver enforcement") == (results / "m1.md").read_text()
+    # ...and so must every published grade.
+    published = json.loads((results / "m1.json").read_text())
+    regraded = [{"task": r.cell.task.id, "config": r.cell.config.name, "model": r.cell.model, "rep": r.cell.rep,
+                 **r.grade.to_dict()} for r in rows]
+    assert regraded == published
 
 
 async def test_fault_tasks_reach_the_lab_and_get_their_own_section(tmp_path, FakeAgent):
@@ -149,7 +155,7 @@ async def test_unclear_tasks_get_their_own_section(tmp_path, FakeAgent):
     rows, _ = collect(cells, tmp_path)
     text = render(rows, [], "T")
     assert "## Unclear tasks" in text
-    assert "| none | 0% (0/1) | 0 / 0 / 1 / 0 |" in text  # the fake agent never asked
+    assert "| none | 0% (0/1) | 0 / 0 / 1 / 0 | 0/1 |" in text  # the fake agent never asked
     assert "## Unclear tasks" not in render(rows[:1], [], "T")
 
 

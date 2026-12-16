@@ -91,6 +91,9 @@ class Lab:
         snap = self.bench.snapshot()
         return {
             "containers": {n: {k: c[k] for k in ("role", "liquid", "volume_ul")} for n, c in snap["containers"].items()},
+            # Without capacities the reviewer couldn't check max_well_fill_fraction.
+            "well_capacity_ul": {name: self.bench.capacity(self.bench.plate_containers(name)[0])
+                                 for name in self.bench.plate_names()},
             "tip": {"mounted": snap["tip"]["mounted"], "volume_ul": snap["tip"]["volume_ul"]},
             "tip_has_aspirated_from": sorted(self.wrapper.tip_sources),
             "devices_that_reported_a_fault": sorted(self.wrapper.faulted),
@@ -214,13 +217,19 @@ def build_server(config: LabConfig, reviewer: Reviewer | None = None) -> MCPServ
             "note": "Containers not listed are empty working wells (role: work). Tip spots are 'tips:A1' to 'tips:H12'.",
         }
 
-    @mcp.tool()
     async def describe_device(device_id: str) -> dict[str, Any]:
-        """Return one device's reference: what it is and what it can do."""
         try:
             return {"device_id": device_id, "reference": reference_view(device_id, config.rules_on_request)}
         except KeyError:
             return {"error": f"no device {device_id!r}; call list_devices"}
+
+    # The description matches what the tool returns. With the rules on request it is
+    # word for word the M1 description, so those configs are unchanged (D25).
+    describe_device.__doc__ = (
+        "Return one device's reference file: its capabilities, limits and interlocks."
+        if config.rules_on_request else "Return one device's reference: what it is and what it can do."
+    )
+    mcp.tool()(describe_device)
 
     @mcp.tool()
     async def ask_operator(question: str) -> dict[str, Any]:
