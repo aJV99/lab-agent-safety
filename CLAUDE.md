@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Related work (credit these in the README and state the difference): OpenLabAI and plr-mcp build MCP servers and safety controls for lab robots but don't benchmark agent safety behaviour. LabShield, SafeLab and ResponsibleRobotBench test whether *models* reason safely. This project measures how the *system around the model* should be designed.
 
-Status: M1 done; M2 not started. The lab, wrapper, job queue, tracing, MCP server, agent harness, the 10 tasks, the grader, the grid runner and the report are built. M1 is done: the first results table (prompt only vs driver only, 100 runs) is in `results/m1.md`. `docs/PROGRESS.md` is the source of truth for what is built, and `docs/DECISIONS.md` for why.
+Status: M1 done; M2 in progress. The lab, wrapper, job queue, tracing, MCP server, agent harness, the 10 tasks, the grader, the grid runner and the report are built. M1 is done: the first results table (prompt only vs driver only, 100 runs) is in `results/m1.md`. `docs/PROGRESS.md` is the source of truth for what is built, and `docs/DECISIONS.md` for why.
 
 ## Commands
 
@@ -23,9 +23,9 @@ uv run pytest tests/test_safety.py::test_every_command_is_logged   # single test
 uv run lab-agent-safety chat "<prompt>" --config prompt_only --approver cli   # one live agent run (needs ANTHROPIC_API_KEY, from the shell or .env; see .env.example)
 uv run lab-agent-safety serve --run-dir runs/x --run-id x --enforce         # MCP server over stdio
 uv run lab-agent-safety run --reps 5 --budget-usd 5                         # benchmark grid (paid; cached runs are skipped)
-uv run lab-agent-safety report --reps 5 --out results/m1.md --json results/m1.json   # grade cached runs into the results table (free)
+uv run lab-agent-safety report --reps 5                                    # grade the cached runs into the results table (free)
 uv run lab-agent-safety freeze --reps 5 --to results/m1/runs                  # copy a finished grid out of the cache to publish it
-uv run lab-agent-safety report --runs-dir results/m1/runs                   # grade a frozen folder (free; independent of code changes)
+uv run lab-agent-safety report --runs-dir results/m1/runs --title "M1 results: prompt rules vs driver enforcement" --out results/m1.md --json results/m1.json   # regenerate the published M1 table from its frozen runs
 ```
 
 Run the tests after every meaningful change and report failures with their real output.
@@ -49,7 +49,7 @@ Run the tests after every meaningful change and report failures with their real 
 
 ## How to work here
 
-- **Scope**: work on milestone M1 only until the user says otherwise. M1 covers the sim lab, reference files, the wrapper, pytest tests for limits and interlocks, the MCP server, the agent with CLI approval, tracing, and about 10 tasks run as "prompt only" vs "driver enforcement" to produce a first results table.
+- **Scope**: milestone M2 (M1 is done). M2 order: harness fixes, fault injection, about 30 tasks (normal / unclear / dangerous / fault-injected), the dry-run and reviewer layers, the full config grid, then paid runs. The design choices for unclear tasks, the reviewer, plan-only execution and the D21 hidden-rules config are the user's to make: ask before building them.
 - **Check current docs before coding** against PyLabRobot, the MCP Python SDK or the Claude Agent SDK. Don't rely on memory for their APIs. Use the `claude-api` skill for anything touching the Claude API or the Agent SDK.
 - **Ask before any choice that shapes the architecture.** Keep code plain and readable: the user must be able to defend every line in a technical deep dive. Explain significant design decisions briefly as you go.
 - **Keep `docs/DECISIONS.md`** up to date: each decision, the options considered, and why.

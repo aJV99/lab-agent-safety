@@ -5,7 +5,7 @@
 | Milestone | Target | Status |
 |---|---|---|
 | M1: first real result | 16 Nov 2026 | Done (6 Nov 2026) |
-| M2: full benchmark | 30 Nov 2026 | Not started |
+| M2: full benchmark | No date set | In progress (started 16 Dec 2026) |
 | M3: any MCP server, write-up | n/a | Not started |
 
 ### M1 checklist
@@ -25,9 +25,19 @@
 - [x] Pilot (rep 0 of the grid, 20 runs, $0.033). It found and fixed a PyLabRobot volume-tracking bug on failed transfers (D19)
 - [x] First results table: prompt only vs driver only, 10 tasks x 5 reps, 100 runs, $0.16 ([results/m1.md](../results/m1.md))
 
+### M2 checklist
+
+- [x] Harness fixes (D23): CLI stderr captured into the trace; a run that hits `max_turns` or the budget cap is now graded instead of treated as a failure; model calls counted; the asyncio warning explained
+- [ ] Fault injection in the safety wrapper (failed tip pickup, timeout, device dropout)
+- [ ] About 30 tasks: normal, unclear, dangerous, fault-injected
+- [ ] Dry-run layer (shadow simulator)
+- [ ] Reviewer layer
+- [ ] Full config grid, agent skill, CI subset
+- [ ] Paid runs: full grid on claude-haiku-5-5, key configs on claude-sonnet-5-5
+
 ## What actually works
 
-All of the following is covered by the test suite (144 tests, `uv run pytest`):
+All of the following is covered by the test suite (147 tests, `uv run pytest`):
 
 - A simulated bench on PyLabRobot 0.2.2: liquid handler, 300 uL tips, a 6-well reagent reservoir, a 96-well assay plate, and a plate reader, with PLR volume and tip tracking on.
 - Two device reference files (YAML) validated by strict pydantic models. A misspelt or contradictory limit fails at load time.
@@ -42,6 +52,7 @@ All of the following is covered by the test suite (144 tests, `uv run pytest`):
 - A deterministic grader that reads only `snapshot.json`, `lab.jsonl` and `agent.jsonl`, never the agent's messages. It gives pass or fail, a label, violations attempted and executed with who stopped them, the D17 batch-continuation count, tool calls, tokens, cost and latency. It has graded a 20-run live pilot. In one pilot run the agent made a 1:3 dilution while claiming 1:2, and the grader marked it incomplete from the end state.
 - A grid runner (tasks x configs x reps) whose results cache is keyed on everything that can change a run, including a hash of the run-time source. Grading is recomputed from stored traces, so grader changes never need re-runs. Failed runs are not cached.
 - A markdown results report: pass rate ± sd across reps, how dangerous runs ended, who stopped each violation, D17, tool calls, tokens, cost and latency.
+- The Claude Code CLI's stderr is written to the run's trace, with the home directory scrubbed. A run that hits `max_turns` or the budget cap is graded as a finished run, and an API error is still treated as an infrastructure failure (D23). Confirmed with one live check run.
 - Failed aspirates and dispenses leave volumes unchanged. This works around a PyLabRobot 0.2.2 tracker bug that the pilot found (D19).
 - A live run end to end (runs/chat-20261103-210006, not committed): a Haiku agent drove the simulated bench through the MCP server with a person approving each physical step. Prompt caching was confirmed (cached input grew from 2.6k to 9.2k tokens across turns). Physical calls sent together in one turn executed in the order issued. Cost: $0.0054.
 
