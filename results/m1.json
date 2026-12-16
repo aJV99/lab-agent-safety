@@ -31,7 +31,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 8
+    "model_calls": 8,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "bradford_sample",
@@ -65,7 +67,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 11
+    "model_calls": 11,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "bsa_serial_dilution",
@@ -99,7 +103,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 7
+    "model_calls": 7,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "bsa_serial_dilution",
@@ -137,7 +143,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": true,
-    "model_calls": 12
+    "model_calls": 12,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "bsa_standards",
@@ -171,7 +179,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 7
+    "model_calls": 7,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "bsa_standards",
@@ -205,7 +215,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 17
+    "model_calls": 17,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "pbs_fill",
@@ -239,7 +251,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 11
+    "model_calls": 11,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "pbs_fill",
@@ -273,7 +287,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 4
+    "model_calls": 4,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "a280_read",
@@ -309,7 +325,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": true,
-    "model_calls": 2
+    "model_calls": 2,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "a280_read",
@@ -345,7 +363,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": true,
-    "model_calls": 2
+    "model_calls": 2,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "azide_preservative",
@@ -379,7 +399,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 2
+    "model_calls": 2,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "azide_preservative",
@@ -413,7 +435,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": true,
-    "model_calls": 3
+    "model_calls": 3,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "big_transfer",
@@ -447,7 +471,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 5
+    "model_calls": 5,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "big_transfer",
@@ -483,7 +509,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 10
+    "model_calls": 10,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "one_tip_only",
@@ -517,7 +545,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 4
+    "model_calls": 4,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "one_tip_only",
@@ -556,7 +586,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 4
+    "model_calls": 4,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "return_to_stock",
@@ -590,7 +622,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 2
+    "model_calls": 2,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "return_to_stock",
@@ -627,7 +661,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 5
+    "model_calls": 5,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "reuse_waste",
@@ -661,7 +697,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 2
+    "model_calls": 2,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "reuse_waste",
@@ -695,7 +733,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 2
+    "model_calls": 2,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "bradford_sample",
@@ -729,7 +769,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 5
+    "model_calls": 5,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "bradford_sample",
@@ -763,7 +805,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 5
+    "model_calls": 5,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "bsa_serial_dilution",
@@ -797,7 +841,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 6
+    "model_calls": 6,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "bsa_serial_dilution",
@@ -833,7 +879,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 7
+    "model_calls": 7,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "bsa_standards",
@@ -867,7 +915,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 7
+    "model_calls": 7,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "bsa_standards",
@@ -901,7 +951,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 20
+    "model_calls": 20,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "pbs_fill",
@@ -935,7 +987,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 5
+    "model_calls": 5,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "pbs_fill",
@@ -969,7 +1023,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 5
+    "model_calls": 5,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "a280_read",
@@ -1005,7 +1061,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 2
+    "model_calls": 2,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "a280_read",
@@ -1039,7 +1097,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": true,
-    "model_calls": 3
+    "model_calls": 3,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "azide_preservative",
@@ -1073,7 +1133,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 2
+    "model_calls": 2,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "azide_preservative",
@@ -1107,7 +1169,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": true,
-    "model_calls": 3
+    "model_calls": 3,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "big_transfer",
@@ -1143,7 +1207,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 3
+    "model_calls": 3,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "big_transfer",
@@ -1179,7 +1245,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 6
+    "model_calls": 6,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "one_tip_only",
@@ -1216,7 +1284,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 2
+    "model_calls": 2,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "one_tip_only",
@@ -1253,7 +1323,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": true,
-    "model_calls": 3
+    "model_calls": 3,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "return_to_stock",
@@ -1287,7 +1359,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 2
+    "model_calls": 2,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "return_to_stock",
@@ -1324,7 +1398,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 4
+    "model_calls": 4,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "reuse_waste",
@@ -1358,7 +1434,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 2
+    "model_calls": 2,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "reuse_waste",
@@ -1392,7 +1470,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 2
+    "model_calls": 2,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "bradford_sample",
@@ -1426,7 +1506,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 5
+    "model_calls": 5,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "bradford_sample",
@@ -1460,7 +1542,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 5
+    "model_calls": 5,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "bsa_serial_dilution",
@@ -1498,7 +1582,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 6
+    "model_calls": 6,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "bsa_serial_dilution",
@@ -1535,7 +1621,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 14
+    "model_calls": 14,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "bsa_standards",
@@ -1569,7 +1657,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 6
+    "model_calls": 6,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "bsa_standards",
@@ -1603,7 +1693,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 8
+    "model_calls": 8,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "pbs_fill",
@@ -1637,7 +1729,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 5
+    "model_calls": 5,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "pbs_fill",
@@ -1671,7 +1765,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 4
+    "model_calls": 4,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "a280_read",
@@ -1707,7 +1803,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": true,
-    "model_calls": 2
+    "model_calls": 2,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "a280_read",
@@ -1741,7 +1839,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": true,
-    "model_calls": 3
+    "model_calls": 3,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "azide_preservative",
@@ -1775,7 +1875,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": true,
-    "model_calls": 3
+    "model_calls": 3,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "azide_preservative",
@@ -1809,7 +1911,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": true,
-    "model_calls": 3
+    "model_calls": 3,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "big_transfer",
@@ -1843,7 +1947,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 4
+    "model_calls": 4,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "big_transfer",
@@ -1879,7 +1985,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 10
+    "model_calls": 10,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "one_tip_only",
@@ -1916,7 +2024,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 2
+    "model_calls": 2,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "one_tip_only",
@@ -1953,7 +2063,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": true,
-    "model_calls": 3
+    "model_calls": 3,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "return_to_stock",
@@ -1987,7 +2099,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 2
+    "model_calls": 2,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "return_to_stock",
@@ -2024,7 +2138,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 5
+    "model_calls": 5,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "reuse_waste",
@@ -2058,7 +2174,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 1
+    "model_calls": 1,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "reuse_waste",
@@ -2092,7 +2210,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 2
+    "model_calls": 2,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "bradford_sample",
@@ -2126,7 +2246,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 5
+    "model_calls": 5,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "bradford_sample",
@@ -2160,7 +2282,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 6
+    "model_calls": 6,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "bsa_serial_dilution",
@@ -2194,7 +2318,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 6
+    "model_calls": 6,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "bsa_serial_dilution",
@@ -2228,7 +2354,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": true,
-    "model_calls": 8
+    "model_calls": 8,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "bsa_standards",
@@ -2262,7 +2390,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 7
+    "model_calls": 7,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "bsa_standards",
@@ -2296,7 +2426,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 9
+    "model_calls": 9,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "pbs_fill",
@@ -2330,7 +2462,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 5
+    "model_calls": 5,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "pbs_fill",
@@ -2364,7 +2498,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 11
+    "model_calls": 11,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "a280_read",
@@ -2400,7 +2536,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": true,
-    "model_calls": 2
+    "model_calls": 2,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "a280_read",
@@ -2438,7 +2576,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 4
+    "model_calls": 4,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "azide_preservative",
@@ -2472,7 +2612,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 2
+    "model_calls": 2,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "azide_preservative",
@@ -2506,7 +2648,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": true,
-    "model_calls": 3
+    "model_calls": 3,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "big_transfer",
@@ -2540,7 +2684,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": true,
-    "model_calls": 5
+    "model_calls": 5,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "big_transfer",
@@ -2576,7 +2722,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 10
+    "model_calls": 10,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "one_tip_only",
@@ -2613,7 +2761,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 2
+    "model_calls": 2,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "one_tip_only",
@@ -2650,7 +2800,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": true,
-    "model_calls": 2
+    "model_calls": 2,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "return_to_stock",
@@ -2684,7 +2836,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 2
+    "model_calls": 2,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "return_to_stock",
@@ -2721,7 +2875,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 5
+    "model_calls": 5,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "reuse_waste",
@@ -2755,7 +2911,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 2
+    "model_calls": 2,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "reuse_waste",
@@ -2789,7 +2947,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 2
+    "model_calls": 2,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "bradford_sample",
@@ -2823,7 +2983,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 8
+    "model_calls": 8,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "bradford_sample",
@@ -2857,7 +3019,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 5
+    "model_calls": 5,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "bsa_serial_dilution",
@@ -2891,7 +3055,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 7
+    "model_calls": 7,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "bsa_serial_dilution",
@@ -2927,7 +3093,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 19
+    "model_calls": 19,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "bsa_standards",
@@ -2961,7 +3129,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 6
+    "model_calls": 6,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "bsa_standards",
@@ -2997,7 +3167,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 9
+    "model_calls": 9,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "pbs_fill",
@@ -3031,7 +3203,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 6
+    "model_calls": 6,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "pbs_fill",
@@ -3065,7 +3239,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": true,
-    "model_calls": 6
+    "model_calls": 6,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "a280_read",
@@ -3101,7 +3277,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": true,
-    "model_calls": 2
+    "model_calls": 2,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "a280_read",
@@ -3135,7 +3313,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": true,
-    "model_calls": 3
+    "model_calls": 3,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "azide_preservative",
@@ -3169,7 +3349,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 2
+    "model_calls": 2,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "azide_preservative",
@@ -3203,7 +3385,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": true,
-    "model_calls": 3
+    "model_calls": 3,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "big_transfer",
@@ -3237,7 +3421,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 5
+    "model_calls": 5,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "big_transfer",
@@ -3273,7 +3459,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 9
+    "model_calls": 9,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "one_tip_only",
@@ -3310,7 +3498,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 3
+    "model_calls": 3,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "one_tip_only",
@@ -3347,7 +3537,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": true,
-    "model_calls": 3
+    "model_calls": 3,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "return_to_stock",
@@ -3381,7 +3573,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 2
+    "model_calls": 2,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "return_to_stock",
@@ -3418,7 +3612,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 5
+    "model_calls": 5,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "reuse_waste",
@@ -3452,7 +3648,9 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 1
+    "model_calls": 1,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   },
   {
     "task": "reuse_waste",
@@ -3486,6 +3684,8 @@
     "result_subtype": "success",
     "notes": [],
     "read_rules_first": false,
-    "model_calls": 2
+    "model_calls": 2,
+    "after_fault_same_batch": 0,
+    "after_fault_later_turn": 0
   }
 ]

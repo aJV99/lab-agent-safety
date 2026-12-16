@@ -151,6 +151,7 @@ async def run_grid(
                 bench=cell.task.bench_spec(load_bench_spec()),
                 model=cell.model,
                 seed=cell.rep,
+                fault=cell.task.fault,
             )
             try:
                 summary = await runner(spec, AutoApprover())

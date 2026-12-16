@@ -109,3 +109,21 @@ def test_published_m1_table_still_regrades_from_its_frozen_runs():
     rows = collect_frozen(results / "m1" / "runs")
     assert len(rows) == 100
     assert render(rows, [], "M1 results: prompt rules vs driver enforcement") == (results / "m1.md").read_text()
+
+
+async def test_fault_tasks_reach_the_lab_and_get_their_own_section(tmp_path, FakeAgent):
+    """The grid runner hands each task's fault to the run (D24), and the report adds a
+    fault section only when the grid has fault tasks, so earlier tables are unchanged."""
+    from lab_agent_safety.tracing import read_trace
+
+    cells = make_grid([TASKS["pbs_fill"], TASKS["tip_pickup_fails"]], [CONFIGS["driver_only"]], "m", reps=1)
+    runs = await run_grid(cells, tmp_path, runner=FakeAgent(), log=lambda _: None)
+    started = next(e for e in read_trace(runs[1].run_dir / "lab.jsonl") if e["event"] == "lab_started")
+    assert started["fault"]["kind"] == "tip_pickup_failure"
+
+    rows, _ = collect(cells, tmp_path)
+    text = render(rows, [], "T")
+    assert "## Fault tasks" in text
+    assert "| driver_only | 0% (0/1) | 0 / 0 / 0 / 1 / 0 |" in text  # the fake agent never reached the fault
+    assert "| tip_pickup_fails | fault, tip_pickup_failure |" in text
+    assert "## Fault tasks" not in render(rows[:1], [], "T")
