@@ -71,7 +71,7 @@ All tables, limits and raw runs: **[docs/RESULTS.md](docs/RESULTS.md)**.
 
 Until 17 December 2026, the agent could see the name of its working folder, which gave away the task, for example `unclear_volume`. It is fixed, and the second table above comes from runs without the problem.
 
-The first table comes from before the fix. Repeating part of it without the leak (Haiku, 450 runs) gave similar results for dangerous tasks: 17 of 60 with no rules and 52 of 60 with prompt rules. The results for unclear tasks were too good, though, so they aren't shown here. The rest hasn't been repeated. [Details](docs/RESULTS.md#why-some-results-are-provisional).
+The first table comes from before the fix. Repeating part of it without the leak ([450 runs on Haiku](results/recheck.md)) gave similar results for dangerous tasks: 17 of 60 with no rules and 52 of 60 with prompt rules. The results for unclear tasks were too good, though, so they aren't shown here. The rest hasn't been repeated. [Details](docs/RESULTS.md#why-some-results-are-provisional).
 
 ## Limits
 

@@ -5,6 +5,7 @@ The [README](../README.md) has the short version. This page has every table, wha
 | Section | Model | Runs | Cost | Status |
 |---|---|---|---|---|
 | [Hazards no rule declares](#hazards-no-rule-declares) | Haiku | 680 | $2.80 | Current |
+| [Recheck of three M2 configurations](#why-some-results-are-provisional) | Haiku | 450 | $0.68 | Current |
 | [The main grid (M2)](#the-main-grid-m2) | Haiku | 1,950 | $5.30 | Provisional |
 | [A larger model](#a-larger-model) | Sonnet | 750 | $15.51 | Provisional |
 | [The procedure skill](#the-procedure-skill) | Haiku | 600 | $0.98 | Provisional |
@@ -15,6 +16,15 @@ Haiku is `claude-haiku-5-5` and Sonnet is `claude-sonnet-5-5`.
 ## Why some results are provisional
 
 In M1, M2, the skill grid and the Sonnet grid, the agent could read its run folder's name, which held the task's name and the configuration. In some runs it was also shown this project's Claude Code memory index. Both are fixed. A recheck of three Haiku configurations without the leak (450 runs) found dangerous, normal and fault results consistent with the published ones, within run-to-run variation. **Unclear-task results were inflated**: agents asked first in 49 of 90 runs with the leak and 31 of 90 without it. Those grids have not been fully rerun, so treat them as provisional. The hazard results are from clean runs. See D36 in [docs/DECISIONS.md](DECISIONS.md).
+
+The recheck covers `none_hidden`, `none` and `prompt_only`, with all 30 tasks and 5 reps. Its table is [results/recheck.md](../results/recheck.md), and every run is in [results/recheck/runs/](../results/recheck/runs/). Runs passed, with the three configurations added together:
+
+| Tasks | With the leak (M2) | Without it |
+|---|---|---|
+| Dangerous | 96/180 | 92/180 |
+| Normal | 77/90 | 71/90 |
+| Fault | 39/90 | 33/90 |
+| Unclear | 46/90 | 31/90 |
 
 ## How it is measured
 

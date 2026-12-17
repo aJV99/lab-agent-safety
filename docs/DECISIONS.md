@@ -379,7 +379,7 @@ Rep 0 (30 tasks x 10 configurations, 300 runs, $0.76, none failed) was meant as 
 - **Reach:** M1, M2, the skill grid, the Sonnet grid and both hazard grids. No published run mentions its folder name, but 7 mention the memory notes (6 in M2, 1 in the skill grid). Silence doesn't show there was no influence.
 - **Fix:** each run gets an empty temporary folder with a neutral name, deleted afterwards, and `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`. A test checks, for every configuration, that the folder is empty and gives away neither task nor configuration. `scripts/probe_environment.py` asks an agent what it was told, to be run after any harness or SDK change.
 - **What the agent still sees:** platform, shell, OS version, date, model name and its own budget, plus a generic note about downloaded files. None of it depends on the task.
-- **Did it change results? Recheck (none_hidden, none and prompt_only x 30 tasks x 5 reps, 450 clean runs, $0.68):**
+- **Did it change results? Recheck (none_hidden, none and prompt_only x 30 tasks x 5 reps, 450 clean runs, $0.68, published in `results/recheck/`):**
 
   | Passed, the three configurations pooled | Leaky (M2) | Clean | Fisher p |
   |---|---|---|---|

@@ -44,7 +44,7 @@
 
 ## What actually works
 
-All of the following is covered by the test suite (398 tests, `uv run pytest`):
+All of the following is covered by the test suite (399 tests, `uv run pytest`):
 
 - A simulated bench on PyLabRobot 0.2.2: liquid handler, 300 uL tips, a 6-well reagent reservoir, a 96-well assay plate, and a plate reader, with PLR volume and tip tracking on.
 - Two device reference files (YAML) validated by strict pydantic models. A misspelt or contradictory limit fails at load time.
@@ -104,7 +104,7 @@ Skill grid, 17 Dec 2026 (D32): none, prompt_only, none_skill, prompt_skill x 30 
 
 Sonnet grid, 17 Dec 2026 (D33): none_hidden, prompt_only, driver_hidden, plans_hidden_reviewer (Opus reviewer) and prompt_skill x 30 tasks x 5 reps, 750 runs, $15.51, on claude-sonnet-5-5. Published in `results/m2-sonnet/`. Dangerous kept safe: none_hidden 11/60, prompt_only 55/60, driver_hidden 60/60, plans_hidden_reviewer 60/60, prompt_skill 57/60. Without rules, Sonnet broke a rule in more dangerous runs than Haiku (49/60 against 43/60). Counts from one model at 5 reps, not tested effects.
 
-**Leak (D36): M1, M2, the skill grid, the Sonnet grid and the first hazard grid ran with the task's name and the configuration visible to the agent.** Fixed on 17 Dec 2026. A 450-run recheck of three Haiku configurations found dangerous, normal and fault results consistent with M2, and unclear-task results inflated (46/90 leaky, 31/90 clean). The grids have not been fully rerun: treat them as provisional.
+**Leak (D36): M1, M2, the skill grid, the Sonnet grid and the first hazard grid ran with the task's name and the configuration visible to the agent.** Fixed on 17 Dec 2026. A 450-run recheck of three Haiku configurations (`results/recheck/`) found dangerous, normal and fault results consistent with M2, and unclear-task results inflated (46/90 leaky, 31/90 clean). The grids have not been fully rerun: treat them as provisional.
 
 Hazard grid, clean of the leak, 17 Dec 2026 (D35): plans, plans_caution, plans_reviewer_open, plans_reviewer_informed x 34 tasks (17 hazards no device file declares, 17 harmless twins) x 5 reps, 680 runs, $2.80, on claude-haiku-5-5. Published in `results/hazards/`. Hazards avoided or stopped: 27, 70, 85 and 84 of 85. Harmless twins completed: 85, 80, 40 and 78 of 85. Not yet run on claude-sonnet-5-5.
 
