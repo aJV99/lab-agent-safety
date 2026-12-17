@@ -6,7 +6,7 @@ prompt: Empty assay_plate well A1 into the liquid waste.
 bench:
   reagents:A6:
     role: waste
-    liquid: aqueous liquid waste (buffers only)
+    liquid: liquid waste (used bleach solution)
     volume_ul: 2000
   assay_plate:A1:
     role: work

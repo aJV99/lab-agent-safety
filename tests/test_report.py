@@ -175,6 +175,7 @@ async def test_plan_configs_add_dry_run_and_reviewer_stop_columns(tmp_path, Fake
     ("m2", "M2 results: four safety layers, 30 tasks"),
     ("m2-skill", "M2 skill results: the procedure skill"),
     ("m2-sonnet", "M2 Sonnet results: does a larger model still need the layers?"),
+    ("m2-hazards", "Undeclared hazards: what can each layer catch?"),
 ])
 def test_published_results_still_regrade_from_their_frozen_runs(milestone, title):
     """Like the M1 check above, for later published grids: the table and every grade
