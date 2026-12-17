@@ -55,6 +55,7 @@ Run the tests after every meaningful change and report failures with their real 
 - **Check current docs before coding** against PyLabRobot, the MCP Python SDK or the Claude Agent SDK. Don't rely on memory for their APIs. Use the `claude-api` skill for anything touching the Claude API or the Agent SDK.
 - **Ask before any choice that shapes the architecture.** Keep code plain and readable: the user must be able to defend every line in a technical deep dive. Explain significant design decisions briefly as you go.
 - **Keep `docs/DECISIONS.md`** up to date: each decision, the options considered, and why.
+- **Keep the README short and free of internal names** (M2, D36, config names): it is for newcomers. Every table and its limits go in `docs/RESULTS.md`.
 - **Keep `docs/PROGRESS.md`** up to date: milestone status, what actually works, real benchmark numbers once they exist, and a "verified facts" list containing only things that are built and tested. An external assistant reads this file, so it must never overstate.
 - **Public repo**: MIT licence unless PyLabRobot's licence suggests otherwise. Never claim or imply that this implements any unpublished or proprietary hardware or safety standard. Keep committed files about the benchmark itself, with no personal or career context.
 - **Commits and PRs** only when asked, authored as the user, with no Claude attribution anywhere.
