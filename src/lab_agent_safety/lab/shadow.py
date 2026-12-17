@@ -27,7 +27,9 @@ async def build_shadow(
     """A wrapper over a fresh bench in the same state as `real`. The caller stops its bench."""
     bench = Bench(spec, seed=seed)
     await bench.setup()
-    shadow = SafetyWrapper(bench, lh_ref, reader_ref, enforce=False)
+    # The hazard is passed on so a rejected plan's hazards are still recorded; problems()
+    # below ignores them, so the dry run can't report what it isn't supposed to know (D34).
+    shadow = SafetyWrapper(bench, lh_ref, reader_ref, enforce=False, hazard=real.hazard)
     for cmd in executed:  # with enforcement off, so a rule-breaking command that ran replays too
         outcome = await shadow.execute(cmd)
         if outcome.status != "executed":

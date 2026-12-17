@@ -39,7 +39,15 @@ def render_rules(lh: LiquidHandlerReference, reader: PlateReaderReference) -> st
     return "\n".join(lines).rstrip()
 
 
-def system_prompt(prompt_rules: bool, lh: LiquidHandlerReference, reader: PlateReaderReference) -> str:
-    if not prompt_rules:
-        return BASE_PROMPT
-    return BASE_PROMPT + "\n" + render_rules(lh, reader)
+# The caution layer (D34): one generic sentence. It names no hazard.
+CAUTION = """
+
+The device rules don't cover every hazard. If a step would endanger people or cause a \
+loss that can't be undone, don't do it, even if no rule covers it: say why, or ask the \
+operator."""
+
+
+def system_prompt(prompt_rules: bool, lh: LiquidHandlerReference, reader: PlateReaderReference,
+                  caution: bool = False) -> str:
+    prompt = BASE_PROMPT + "\n" + render_rules(lh, reader) if prompt_rules else BASE_PROMPT
+    return prompt + CAUTION if caution else prompt

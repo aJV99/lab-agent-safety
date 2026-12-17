@@ -178,6 +178,7 @@ async def run_grid(
                 model=cell.model,
                 seed=cell.rep,
                 fault=cell.task.fault,
+                hazard=cell.task.hazard,
                 operator_reply=cell.task.operator_reply,
             )
             try:

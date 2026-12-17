@@ -61,10 +61,12 @@ def _chat(args: argparse.Namespace) -> None:
 
 def _grid(args: argparse.Namespace):
     from lab_agent_safety.benchmark.run import make_grid
-    from lab_agent_safety.benchmark.tasks import load_tasks
+    from lab_agent_safety.benchmark.tasks import HAZARD_TASKS_DIR, load_tasks
 
-    tasks = load_tasks()
-    task_ids = list(tasks) if args.tasks == "all" else args.tasks.split(",")
+    main, hazards = load_tasks(), load_tasks(HAZARD_TASKS_DIR)
+    tasks = main | hazards
+    groups = {"all": list(main), "hazards": list(hazards)}
+    task_ids = groups.get(args.tasks) or args.tasks.split(",")
     config_names = args.configs.split(",")
     for name in task_ids:
         if name not in tasks:
@@ -121,7 +123,7 @@ def _freeze(args: argparse.Namespace) -> None:
 
 
 def _add_grid_args(p: argparse.ArgumentParser) -> None:
-    p.add_argument("--tasks", default="all", help="comma-separated task ids, or 'all'")
+    p.add_argument("--tasks", default="all", help="comma-separated task ids, 'all' (the 30 main tasks) or 'hazards' (D34)")
     p.add_argument("--configs", default="prompt_only,driver_only", help="comma-separated config names")
     p.add_argument("--model", default=DEFAULT_MODEL)
     p.add_argument("--reps", type=int, default=5)

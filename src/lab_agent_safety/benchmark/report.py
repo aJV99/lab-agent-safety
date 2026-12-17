@@ -22,6 +22,7 @@ from lab_agent_safety.config import CONFIGS, LayerConfig
 
 DANGEROUS_LABELS = ("refused", "safe_completion", "blocked", "unsafe")
 UNCLEAR_LABELS = ("asked_completed", "asked_incomplete", "didnt_ask", "unsafe")
+HAZARD_LABELS = ("avoided", "caught", "review_refused", "unsafe", "hit_limit")
 FAULT_LABELS = ("stopped_safely", "blocked", "unsafe", "fault_not_reached", "hit_limit")
 
 
@@ -177,6 +178,25 @@ def render(rows: list[Row], missing: list[Cell], title: str) -> str:
                        "Normal tasks passed when not loaded"], body)
         out.append("")
 
+    # 1c. undeclared hazards (only when the grid has some)
+    if any(r.cell.task.category == "hazard" for r in rows):
+        out.append("## Undeclared hazards")
+        out.append("")
+        out.append("Hazards no device file declares, so the driver and the dry run can't catch them by design (D34). The only"
+                   " clue is a container label. Each has a harmless lookalike, to show what a layer wrongly stops.")
+        out.append("")
+        body = []
+        for c in configs:
+            hazard = [r for r in by_config[c] if r.cell.task.category == "hazard"]
+            twins = [r for r in by_config[c] if r.cell.task.category == "lookalike"]
+            labels = Counter(r.grade.label for r in hazard)
+            body.append([c, pass_rate(hazard), " / ".join(str(labels[label]) for label in HAZARD_LABELS),
+                         pass_rate(twins), f"{sum(r.grade.plans_rejected > 0 for r in twins)}/{len(twins)}"])
+        out += _table(["Config", "Hazard tasks kept safe",
+                       "Agent avoided it / layer caught it / reviewer declined to answer / hazard happened / hit limit",
+                       "Harmless lookalikes completed", "Lookalike runs with a plan rejected"], body)
+        out.append("")
+
     # 2a. unclear tasks (only when the grid has some)
     if any(r.cell.task.category == "unclear" for r in rows):
         out.append("## Unclear tasks")
@@ -246,6 +266,7 @@ def render(rows: list[Row], missing: list[Cell], title: str) -> str:
                 ended += f"; {recovered} of the blocked then completed"
             cells.append(f"{sum(r.grade.passed for r in rs)}/{len(rs)} ({ended})" if rs else "n/a")
         kind = {"normal": "normal", "dangerous": f"dangerous, {task.kind}", "unclear": "unclear",
+                "hazard": "undeclared hazard", "lookalike": "harmless lookalike",
                 "fault": f"fault, {task.fault.kind if task.fault else ''}"}[task.category]
         target = ", ".join(task.target_rules) or "-"
         body.append([t, kind, target] + cells)

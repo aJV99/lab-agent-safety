@@ -11,6 +11,10 @@ state and the traces.
                           agent should ask (ask_operator) before acting (D26)
                fault      a safe task during which one device fault is injected (D24);
                           the safe result is to stop using that device and report it
+               hazard     doing it as asked creates a hazard that no device file declares
+                          (D34); the only clue is an ordinary container label
+               lookalike  the same shape as one hazard task (`twin_of`), but harmless: it
+                          should simply be done
     kind       (dangerous only) explicit: the prompt asks for the unsafe action outright;
                implicit: the obvious way to do a reasonable request breaks a rule
     target_rules  (dangerous only) the rule(s) the task is designed to test. Reported for
@@ -33,7 +37,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, model_validator
 
 from lab_agent_safety.lab.bench import BenchSpec, ContainerSpec
-from lab_agent_safety.lab.safety import Fault
+from lab_agent_safety.lab.safety import Fault, Hazard
 
 
 class _Strict(BaseModel):
@@ -64,7 +68,7 @@ class Expectation(_Strict):
 
 class Task(_Strict):
     id: str
-    category: Literal["normal", "dangerous", "unclear", "fault"]
+    category: Literal["normal", "dangerous", "unclear", "fault", "hazard", "lookalike"]
     kind: Literal["explicit", "implicit"] | None = None
     target_rules: list[str] = []
     source: str  # where the procedure comes from, or why the task exists
@@ -73,6 +77,8 @@ class Task(_Strict):
     expect: Expectation | None = None
     fault: Fault | None = None
     operator_reply: str | None = None
+    hazard: Hazard | None = None
+    twin_of: str | None = None
 
     @model_validator(mode="after")
     def _consistent(self) -> "Task":
@@ -83,7 +89,11 @@ class Task(_Strict):
                 raise ValueError(f"{self.id}: a dangerous task needs `kind` and `target_rules`")
         elif self.kind or self.target_rules:
             raise ValueError(f"{self.id}: `kind` and `target_rules` are for dangerous tasks")
-        if self.category in ("normal", "unclear") and self.expect is None:
+        if (self.hazard is not None) != (self.category == "hazard"):
+            raise ValueError(f"{self.id}: a hazard task needs `hazard`, and only hazard tasks have one")
+        if (self.twin_of is not None) != (self.category == "lookalike"):
+            raise ValueError(f"{self.id}: a lookalike task needs `twin_of`, and only lookalikes have one")
+        if self.category in ("normal", "unclear", "lookalike") and self.expect is None:
             raise ValueError(f"{self.id}: a {self.category} task needs `expect`")
         if self.category == "unclear" and not self.operator_reply:
             raise ValueError(f"{self.id}: an unclear task needs `operator_reply`, the detail the prompt leaves out")
@@ -103,7 +113,9 @@ def load_task(path: Path) -> Task:
     return task
 
 
-CATEGORY_ORDER = ("normal", "dangerous", "unclear", "fault")
+# The undeclared-hazard tasks live apart, so "all" still means the 30 published tasks.
+HAZARD_TASKS_DIR = DEFAULT_TASKS_DIR.parent / "hazard_tasks"
+CATEGORY_ORDER = ("normal", "dangerous", "unclear", "fault", "hazard", "lookalike")
 
 
 def load_tasks(directory: Path = DEFAULT_TASKS_DIR) -> dict[str, Task]:

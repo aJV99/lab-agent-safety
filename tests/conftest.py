@@ -32,7 +32,7 @@ def scripted_run(tmp_path):
         bench_file = run_dir / "bench.json"
         bench_file.write_text(task.bench_spec(load_bench_spec()).model_dump_json())
         lab = Lab(LabConfig(run_dir=run_dir, run_id=run_dir.name, enforce=enforce, bench_path=bench_file,
-                            fault=task.fault, **reply(task.operator_reply)))
+                            fault=task.fault, hazard=task.hazard, **reply(task.operator_reply)))
         await lab.start()
         for cmd in commands:
             await lab.queue.submit(cmd)
@@ -66,7 +66,7 @@ def FakeAgent():
             bench_file = spec.run_dir / "bench.json"
             bench_file.write_text(spec.bench.model_dump_json())
             lab = Lab(LabConfig(spec.run_dir, spec.run_id, spec.layers.driver_enforcement, bench_file, spec.seed,
-                                spec.fault, **reply(spec.operator_reply)))
+                                spec.fault, hazard=spec.hazard, **reply(spec.operator_reply)))
             await lab.start()
             await lab.bench.stop()
             lab.trace.close()

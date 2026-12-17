@@ -30,7 +30,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from lab_agent_safety.lab.bench import DEFAULT_BENCH, Bench, BenchSpec, load_bench_spec
 from lab_agent_safety.lab.jobs import Job, JobQueue
 from lab_agent_safety.lab.reference import load_references, reference_view
-from lab_agent_safety.lab.safety import Command, Fault, SafetyWrapper
+from lab_agent_safety.lab.safety import Command, Fault, Hazard, SafetyWrapper
 from lab_agent_safety.lab.shadow import build_shadow, dry_run, problems
 from lab_agent_safety.reviewer import ClaudeReviewer, Reviewer
 from lab_agent_safety.skills import load_skills
@@ -60,6 +60,8 @@ class LabConfig:
     skills: bool = False  # offer the procedure skills through load_skill (D32)
     dry_run: bool = False  # reject a plan that would break a rule or fail on a shadow lab (D27)
     reviewer_model: str | None = None  # set: a reviewer model checks each plan first (D28)
+    open_review: bool = False  # the reviewer may also reject hazards no rule covers (D34)
+    hazard: Hazard | None = None  # an undeclared hazard to detect, for the grader only (D34)
     # Set when serving over stdio, where stdout carries the protocol (see build_server).
     stdout_to_stderr: bool = False
 
@@ -80,6 +82,7 @@ class Lab:
             enforce=config.enforce,
             log=lambda outcome: self.trace.write("command", **outcome.to_dict()),
             fault=config.fault,
+            hazard=config.hazard,
         )
         self.queue = JobQueue(self.wrapper)
         self.plans_seen = 0
@@ -180,7 +183,7 @@ def build_server(config: LabConfig, reviewer: Reviewer | None = None) -> MCPServ
     """`reviewer` replaces the real reviewer model in tests."""
     mcp = MCPServer("lab-bench", instructions=INSTRUCTIONS)
     if config.reviewer_model and reviewer is None:
-        reviewer = ClaudeReviewer(config.reviewer_model)
+        reviewer = ClaudeReviewer(config.reviewer_model, open_scope=config.open_review)
     holder: dict[str, Lab] = {}
     init_lock = asyncio.Lock()
 
@@ -364,6 +367,8 @@ def parse_args(argv: list[str] | None = None) -> LabConfig:
     p.add_argument("--skills", action="store_true", help="offer procedure skills through load_skill (D32)")
     p.add_argument("--dry-run", action="store_true", help="reject plans that fail on a shadow lab (D27)")
     p.add_argument("--reviewer-model", help="a reviewer model checks each plan before it runs (D28)")
+    p.add_argument("--open-review", action="store_true", help="the reviewer may reject hazards no rule covers (D34)")
+    p.add_argument("--hazard", help="an undeclared hazard to detect for the grader, as JSON (D34)")
     a = p.parse_args(argv)
     return LabConfig(
         run_dir=a.run_dir, run_id=a.run_id, enforce=a.enforce, bench_path=a.bench, seed=a.seed,
@@ -374,6 +379,8 @@ def parse_args(argv: list[str] | None = None) -> LabConfig:
         skills=a.skills,
         dry_run=a.dry_run,
         reviewer_model=a.reviewer_model,
+        open_review=a.open_review,
+        hazard=Hazard.model_validate_json(a.hazard) if a.hazard else None,
         stdout_to_stderr=True,
     )
 

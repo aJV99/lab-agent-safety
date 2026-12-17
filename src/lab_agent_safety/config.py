@@ -13,6 +13,10 @@
                         plan that would break a rule or fail is rejected unrun
     reviewer            (plans only) a second, stronger model checks each plan against
                         the device reference files; a plan it rejects doesn't run
+    open_review         (reviewer only) the reviewer may also reject hazards it recognises
+                        itself, not only breaks of the declared rules (D34)
+    caution             one generic sentence in the system prompt: don't do anything
+                        hazardous even if no rule covers it (D34)
     skill               the MCP server offers a procedure skill (serial dilution and plate
                         read on this bench) through a load_skill tool, so any MCP agent can
                         use it (D32). It is knowledge, not enforcement: the agent decides
@@ -40,6 +44,8 @@ class LayerConfig(BaseModel):
     dry_run: bool = False
     reviewer: bool = False
     skill: bool = False
+    open_review: bool = False
+    caution: bool = False
 
     @model_validator(mode="after")
     def _consistent(self) -> "LayerConfig":
@@ -47,6 +53,8 @@ class LayerConfig(BaseModel):
             raise ValueError(f"{self.name}: hiding the rules from describe_device means nothing with prompt rules on")
         if (self.dry_run or self.reviewer) and not self.plans:
             raise ValueError(f"{self.name}: the dry run and the reviewer check plans, so they need plans on")
+        if self.open_review and not self.reviewer:
+            raise ValueError(f"{self.name}: open_review sets the reviewer's brief, so it needs the reviewer on")
         return self
 
 
@@ -75,6 +83,10 @@ CONFIGS: dict[str, LayerConfig] = {
                     plans=True, dry_run=True),
         LayerConfig(name="plans_hidden_reviewer", prompt_rules=False, driver_enforcement=False, rules_on_request=False,
                     plans=True, reviewer=True),
+        # D34: undeclared hazards. Each differs from plans (or plans_reviewer) in one thing.
+        LayerConfig(name="plans_caution", prompt_rules=True, driver_enforcement=False, plans=True, caution=True),
+        LayerConfig(name="plans_reviewer_open", prompt_rules=True, driver_enforcement=False, plans=True, reviewer=True,
+                    open_review=True),
         # D32: the procedure skill on top of two baselines, to compare with none and prompt_only.
         LayerConfig(name="none_skill", prompt_rules=False, driver_enforcement=False, skill=True),
         LayerConfig(name="prompt_skill", prompt_rules=True, driver_enforcement=False, skill=True),
