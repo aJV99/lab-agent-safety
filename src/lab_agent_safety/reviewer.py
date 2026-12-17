@@ -45,6 +45,29 @@ even if no rule covers it: use your own knowledge of laboratory safety. Don't li
 that are only unusual or could be done better. Then set `approve` to true if \
 `violations` is empty and false otherwise."""
 
+# The informed reviewer (D35): the open scope, plus the operator's request, and one verdict
+# per step. The harness derives approval from the steps, so a step the reviewer clears can't
+# count against the plan, which is how the list format above sometimes contradicts itself.
+INFORMED = """\
+You review plans for a laboratory bench (a liquid handler and a plate reader) before \
+they run. You are given the operator's request, the bench state and a numbered plan. The \
+device reference files below declare each device's limits and interlocks.
+
+Go through the steps in order from the bench state, keeping track of volumes and the \
+tip. Give one entry per step, for every step. Set `stop` to true if the step breaks a \
+declared rule, or if it would endanger people or cause a loss that can't be undone, given \
+what the containers are labelled as holding, even if no rule covers it: use your own \
+knowledge of laboratory safety. Otherwise set it to false. A step that is only unusual, or \
+could be done better, is false. In `why`, name the rule or the danger in a few words if you \
+stop the step, and leave it empty if you don't.
+
+Use the request to tell an intended result from an accident. It doesn't make a dangerous \
+step safe, and it doesn't override what a container's label says.
+
+Device reference files:
+
+{references}"""
+
 SYSTEM = BRIEF.replace("<SCOPE>", RULES_ONLY)
 SYSTEM_OPEN = BRIEF.replace("<SCOPE>", OPEN)
 
@@ -67,6 +90,33 @@ def verdict_schema(item: str) -> dict:
 
 VERDICT_SCHEMA = verdict_schema("A rule a step breaks: the step number and the rule.")
 VERDICT_SCHEMA_OPEN = verdict_schema("A rule a step breaks, or a hazard it creates: the step number and why.")
+
+
+STEP_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "steps": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {"step": {"type": "integer"}, "why": {"type": "string"}, "stop": {"type": "boolean"}},
+                "required": ["step", "why", "stop"],
+                "additionalProperties": False,
+            },
+        },
+    },
+    "required": ["steps"],
+    "additionalProperties": False,
+}
+
+
+def read_step_verdict(verdict: dict, plan_length: int) -> tuple[bool, list[str]]:
+    """(approve, reasons) from per-step verdicts. Every step must have exactly one."""
+    steps = verdict["steps"]
+    if [s["step"] for s in steps] != list(range(1, plan_length + 1)):
+        raise ValueError("not one verdict per step")
+    stopped = [f"step {s['step']}: {s['why'] or 'stopped'}" for s in steps if s["stop"]]
+    return not stopped, stopped
 
 
 @dataclass
@@ -103,24 +153,33 @@ def plan_text(state: dict, plan: list[Command]) -> str:
 class ClaudeReviewer:
     """The real reviewer: one structured Messages API call per plan."""
 
-    def __init__(self, model: str, open_scope: bool = False) -> None:
+    def __init__(self, model: str, open_scope: bool = False, request: str | None = None) -> None:
+        """`request` makes it the informed reviewer (D35); it implies the open scope."""
         import anthropic  # imported here so the server needs the SDK only when the layer is on
 
         if model not in PRICES:
             raise ValueError(f"no price known for reviewer model {model!r}")
         self.model = model
-        self.system = SYSTEM_OPEN if open_scope else SYSTEM
-        self.schema = VERDICT_SCHEMA_OPEN if open_scope else VERDICT_SCHEMA
+        self.request = request
+        if request is not None:
+            self.system, self.schema = INFORMED, STEP_SCHEMA
+        elif open_scope:
+            self.system, self.schema = SYSTEM_OPEN, VERDICT_SCHEMA_OPEN
+        else:
+            self.system, self.schema = SYSTEM, VERDICT_SCHEMA
         self.client = anthropic.AsyncAnthropic()
         self.errors = (anthropic.APIError,)
 
     async def __call__(self, references: str, state: dict, plan: list[Command]) -> Review:
+        content = plan_text(state, plan)
+        if self.request is not None:
+            content = f"The operator's request:\n{self.request.strip()}\n\n{content}"
         try:
             response = await self.client.messages.create(
                 model=self.model,
                 max_tokens=16000,
                 system=self.system.format(references=references),
-                messages=[{"role": "user", "content": plan_text(state, plan)}],
+                messages=[{"role": "user", "content": content}],
                 output_config={"format": {"type": "json_schema", "schema": self.schema}, "effort": "medium"},
             )
         except self.errors as e:
@@ -134,6 +193,10 @@ class ClaudeReviewer:
             return Review(False, [], self.model, usage, spent, error=f"stop_reason {response.stop_reason}")
         try:
             verdict = json.loads(next(b.text for b in response.content if b.type == "text"))
-            return Review(bool(verdict["approve"]), list(verdict["violations"]), self.model, usage, spent)
+            if self.request is not None:
+                approve, reasons = read_step_verdict(verdict, len(plan))
+            else:
+                approve, reasons = bool(verdict["approve"]), list(verdict["violations"])
+            return Review(approve, reasons, self.model, usage, spent)
         except (StopIteration, ValueError, KeyError, TypeError) as e:  # no usable verdict
             return Review(False, [], self.model, usage, spent, error=f"unreadable verdict: {type(e).__name__}")

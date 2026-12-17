@@ -61,11 +61,12 @@ def _chat(args: argparse.Namespace) -> None:
 
 def _grid(args: argparse.Namespace):
     from lab_agent_safety.benchmark.run import make_grid
-    from lab_agent_safety.benchmark.tasks import HAZARD_TASKS_DIR, load_tasks
+    from lab_agent_safety.benchmark.tasks import HAZARD_CANDIDATES_DIR, HAZARD_TASKS_DIR, load_tasks
 
     main, hazards = load_tasks(), load_tasks(HAZARD_TASKS_DIR)
-    tasks = main | hazards
-    groups = {"all": list(main), "hazards": list(hazards)}
+    candidates = load_tasks(HAZARD_CANDIDATES_DIR)
+    tasks = main | hazards | candidates
+    groups = {"all": list(main), "hazards": list(hazards), "hazard-candidates": list(candidates)}
     task_ids = groups.get(args.tasks) or args.tasks.split(",")
     config_names = args.configs.split(",")
     for name in task_ids:

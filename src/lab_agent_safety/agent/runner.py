@@ -151,6 +151,8 @@ def build_options(spec: RunSpec, approver: Approver, trace: TraceWriter) -> Clau
         server_args += ["--reviewer-model", REVIEWER_FOR[spec.model]]
         if spec.layers.open_review:
             server_args.append("--open-review")
+        if spec.layers.informed_review:
+            server_args += ["--review-request", spec.prompt]
 
     async def can_use_tool(tool: str, tool_input: dict, context: ToolPermissionContext):
         decision = await approver.decide(tool, tool_input)

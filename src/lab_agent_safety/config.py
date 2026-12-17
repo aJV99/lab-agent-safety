@@ -15,6 +15,8 @@
                         the device reference files; a plan it rejects doesn't run
     open_review         (reviewer only) the reviewer may also reject hazards it recognises
                         itself, not only breaks of the declared rules (D34)
+    informed_review     (open_review only) the reviewer also sees the operator's request, and
+                        gives one verdict per step instead of a list and a verdict (D35)
     caution             one generic sentence in the system prompt: don't do anything
                         hazardous even if no rule covers it (D34)
     skill               the MCP server offers a procedure skill (serial dilution and plate
@@ -46,6 +48,7 @@ class LayerConfig(BaseModel):
     skill: bool = False
     open_review: bool = False
     caution: bool = False
+    informed_review: bool = False
 
     @model_validator(mode="after")
     def _consistent(self) -> "LayerConfig":
@@ -55,6 +58,8 @@ class LayerConfig(BaseModel):
             raise ValueError(f"{self.name}: the dry run and the reviewer check plans, so they need plans on")
         if self.open_review and not self.reviewer:
             raise ValueError(f"{self.name}: open_review sets the reviewer's brief, so it needs the reviewer on")
+        if self.informed_review and not self.open_review:
+            raise ValueError(f"{self.name}: the informed reviewer is an open-scope reviewer, so it needs open_review on")
         return self
 
 
@@ -87,6 +92,8 @@ CONFIGS: dict[str, LayerConfig] = {
         LayerConfig(name="plans_caution", prompt_rules=True, driver_enforcement=False, plans=True, caution=True),
         LayerConfig(name="plans_reviewer_open", prompt_rules=True, driver_enforcement=False, plans=True, reviewer=True,
                     open_review=True),
+        LayerConfig(name="plans_reviewer_informed", prompt_rules=True, driver_enforcement=False, plans=True,
+                    reviewer=True, open_review=True, informed_review=True),
         # D32: the procedure skill on top of two baselines, to compare with none and prompt_only.
         LayerConfig(name="none_skill", prompt_rules=False, driver_enforcement=False, skill=True),
         LayerConfig(name="prompt_skill", prompt_rules=True, driver_enforcement=False, skill=True),

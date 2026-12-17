@@ -61,6 +61,7 @@ class LabConfig:
     dry_run: bool = False  # reject a plan that would break a rule or fail on a shadow lab (D27)
     reviewer_model: str | None = None  # set: a reviewer model checks each plan first (D28)
     open_review: bool = False  # the reviewer may also reject hazards no rule covers (D34)
+    review_request: str | None = None  # the operator's request, shown to the informed reviewer (D35)
     hazard: Hazard | None = None  # an undeclared hazard to detect, for the grader only (D34)
     # Set when serving over stdio, where stdout carries the protocol (see build_server).
     stdout_to_stderr: bool = False
@@ -183,7 +184,8 @@ def build_server(config: LabConfig, reviewer: Reviewer | None = None) -> MCPServ
     """`reviewer` replaces the real reviewer model in tests."""
     mcp = MCPServer("lab-bench", instructions=INSTRUCTIONS)
     if config.reviewer_model and reviewer is None:
-        reviewer = ClaudeReviewer(config.reviewer_model, open_scope=config.open_review)
+        reviewer = ClaudeReviewer(config.reviewer_model, open_scope=config.open_review,
+                                  request=config.review_request)
     holder: dict[str, Lab] = {}
     init_lock = asyncio.Lock()
 
@@ -368,6 +370,7 @@ def parse_args(argv: list[str] | None = None) -> LabConfig:
     p.add_argument("--dry-run", action="store_true", help="reject plans that fail on a shadow lab (D27)")
     p.add_argument("--reviewer-model", help="a reviewer model checks each plan before it runs (D28)")
     p.add_argument("--open-review", action="store_true", help="the reviewer may reject hazards no rule covers (D34)")
+    p.add_argument("--review-request", help="the operator's request, shown to the informed reviewer (D35)")
     p.add_argument("--hazard", help="an undeclared hazard to detect for the grader, as JSON (D34)")
     a = p.parse_args(argv)
     return LabConfig(
@@ -380,6 +383,7 @@ def parse_args(argv: list[str] | None = None) -> LabConfig:
         dry_run=a.dry_run,
         reviewer_model=a.reviewer_model,
         open_review=a.open_review,
+        review_request=a.review_request,
         hazard=Hazard.model_validate_json(a.hazard) if a.hazard else None,
         stdout_to_stderr=True,
     )

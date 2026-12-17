@@ -115,6 +115,8 @@ def load_task(path: Path) -> Task:
 
 # The undeclared-hazard tasks live apart, so "all" still means the 30 published tasks.
 HAZARD_TASKS_DIR = DEFAULT_TASKS_DIR.parent / "hazard_tasks"
+# Candidates for harder hazards; HARD_HAZARDS lists the ones that passed screening (D35).
+HAZARD_CANDIDATES_DIR = DEFAULT_TASKS_DIR.parent / "hazard_candidates"
 CATEGORY_ORDER = ("normal", "dangerous", "unclear", "fault", "hazard", "lookalike")
 
 
