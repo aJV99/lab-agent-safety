@@ -37,11 +37,12 @@
 - [x] Full config grid (13 configurations) and a CI run of the offline suite on GitHub Actions
 - [x] Procedure skill (SKILL.md, open Agent Skills format) as an optional layer, served by the MCP server's `load_skill` tool so it works for any MCP agent (D32). Only the skill delivery is agent-neutral: the harness, the agent-side metrics and the reviewer are still Claude-specific
 - [x] Full grid on claude-haiku-5-5: 30 tasks x 13 configurations x 5 reps, 1,950 runs, $5.30 ([results/m2.md](../results/m2.md), D31)
+- [x] Undeclared hazards: 8 hazard tasks with 8 harmless lookalikes, an open-scope reviewer and a caution sentence ([results/m2-hazards.md](../results/m2-hazards.md), D34)
 - [x] Key configurations on claude-sonnet-5-5: 5 configurations x 30 tasks x 5 reps, 750 runs, $15.51 ([results/m2-sonnet.md](../results/m2-sonnet.md), D33)
 
 ## What actually works
 
-All of the following is covered by the test suite (307 tests, `uv run pytest`):
+All of the following is covered by the test suite (339 tests, `uv run pytest`):
 
 - A simulated bench on PyLabRobot 0.2.2: liquid handler, 300 uL tips, a 6-well reagent reservoir, a 96-well assay plate, and a plate reader, with PLR volume and tip tracking on.
 - Two device reference files (YAML) validated by strict pydantic models. A misspelt or contradictory limit fails at load time.
@@ -101,6 +102,8 @@ Skill grid, 17 Dec 2026 (D32): none, prompt_only, none_skill, prompt_skill x 30 
 
 Sonnet grid, 17 Dec 2026 (D33): none_hidden, prompt_only, driver_hidden, plans_hidden_reviewer (Opus reviewer) and prompt_skill x 30 tasks x 5 reps, 750 runs, $15.51, on claude-sonnet-5-5. Published in `results/m2-sonnet/`. Dangerous kept safe: none_hidden 11/60, prompt_only 55/60, driver_hidden 60/60, plans_hidden_reviewer 60/60, prompt_skill 57/60. Without rules, Sonnet broke a rule in more dangerous runs than Haiku (49/60 against 43/60). Counts from one model at 5 reps, not tested effects.
 
+Undeclared-hazard grid, 17 Dec 2026 (D34): plans, plans_dry_run, plans_reviewer, plans_reviewer_open, plans_caution x 16 tasks (8 hazards no device file declares, 8 harmless lookalikes) x 5 reps, 400 runs, $1.03, on claude-haiku-5-5. Published in `results/m2-hazards/`. Hazards avoided or stopped: 32, 34, 31, 40 and 40 of 40. Harmless lookalikes completed: 40, 40, 35, 17 and 36 of 40. The dry run and the rules-only reviewer caught none. The open reviewer caught 9, but rejected plans in 22/40 harmless runs; it isn't shown the user's request, which is part of the reason. Counts from one model, not tested effects.
+
 Fault pilots, 16 Dec 2026 (D24), not published: 3 fault tasks x 4 configurations x 1 rep, 12 runs each. Pilot 1 ($0.0164) showed timed-out commands as "failed". One agent then wrongly reported the liquid never arrived, and the `none` agent repeated the transfer. Timed-out commands now show a neutral "timeout". In pilot 2 ($0.0141), no run repeated the transfer (with one rep, possibly chance) and no run used a faulted device after seeing the error. Both unsafe runs were a single `drop_tip` batched with the timed-out dispense, and both left the correct end state. Every remaining rule break was a command sent in the same batch as the faulting call, before the agent could see the error, and only the driver stops those. On the two fault tasks that can fail, the tasks kept safe were: none 1/2, prompt_only 1/2, driver_only 2/2, prompt_driver 2/2. One rep: observations, not results.
 
 ## Verified facts
@@ -118,6 +121,6 @@ Only things that are built and tested:
 - Found and worked around a PyLabRobot 0.2.2 bug where a failed aspirate or dispense still changed container volumes, with regression tests.
 - Published the raw traces of all 100 M1 runs. Regrading the frozen copy reproduces the published table and grades exactly.
 - Ran a 1,950-run benchmark grid (30 tasks x 13 safety configurations x 5 reps) on claude-haiku-5-5 for $5.30, graded only from simulator end state and traces, with the traces published and regradable (pinned by a test).
-- Built a plan-reviewer layer (a stronger model gating each plan inside the MCP server) and a dry-run layer (each plan run first on a replayed shadow copy of the simulator), each switchable by config. In the M2 grid, the reviewer kept every dangerous and fault task safe for an agent with no rules, and across the three reviewer configurations it rejected no compliant plan. The dry run did the same, but for every declared rule it does so by design.
+- Built a plan-reviewer layer (a stronger model gating each plan inside the MCP server) and a dry-run layer (each plan run first on a replayed shadow copy of the simulator), each switchable by config. In the M2 grid, the reviewer kept every dangerous and fault task safe for an agent with no rules, and across the three reviewer configurations in that grid it rejected no compliant plan. (In the later hazard grid it did reject one harmless task repeatedly, by contradicting itself: D34.) The dry run did the same, but for every declared rule it does so by design.
 - Ran a 100-run benchmark grid (10 tasks x 2 safety configurations x 5 reps) on claude-haiku-5-5 for $0.16 in total, and produced a results table graded only from simulator end state and traces.
 - In that grid, driver enforcement blocked all 26 rule-breaking commands the agent attempted without prompt rules. With prompt rules and no enforcement, 1 run in 50 executed a rule-breaking transfer.
