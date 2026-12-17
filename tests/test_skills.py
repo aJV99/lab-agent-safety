@@ -1,6 +1,7 @@
 """The procedure skill layer (D32): served by the MCP server, so it works for any MCP agent."""
 
 import json
+from pathlib import Path
 
 import pytest
 from mcp import Client
@@ -42,7 +43,7 @@ async def test_load_skill_exists_only_with_skills_on_and_lists_what_it_offers(tm
 def test_skill_configs_get_the_tool_pre_approved_and_no_claude_code_tools(tmp_path):
     spec = RunSpec(run_id="s", run_dir=tmp_path, prompt="p", layers=CONFIGS["prompt_skill"], bench=load_bench_spec(),
                    model="m")
-    options = build_options(spec, AutoApprover(), TraceWriter(tmp_path / "agent.jsonl", "s", "agent"))
+    options = build_options(spec, AutoApprover(), TraceWriter(tmp_path / "agent.jsonl", "s", "agent"), Path("/agent-cwd"))
     args = options.mcp_servers["lab"]["args"]
     assert "--skills" in args and parse_args(args[2:]).skills
     assert options.tools == [] and not options.plugins  # nothing Claude Code-specific

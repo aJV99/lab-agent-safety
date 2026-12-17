@@ -1,6 +1,7 @@
 """Undeclared hazards (D34): detected for the grader, invisible to every layer and the agent."""
 
 import json
+from pathlib import Path
 
 import pytest
 from mcp import Client
@@ -204,7 +205,7 @@ def test_the_harness_passes_the_request_only_to_the_informed_config(tmp_path):
     for name in ("plans_reviewer_open", "plans_reviewer_informed"):
         run = tmp_path / name
         spec = RunSpec(run_id="r", run_dir=run, prompt="Do the thing.", layers=CONFIGS[name], bench=load_bench_spec(), model="claude-haiku-5-5")
-        args = build_options(spec, AutoApprover(), TraceWriter(run / "agent.jsonl", "r", "agent")).mcp_servers["lab"]["args"]
+        args = build_options(spec, AutoApprover(), TraceWriter(run / "agent.jsonl", "r", "agent"), Path("/agent-cwd")).mcp_servers["lab"]["args"]
         assert (parse_args(args[2:]).review_request == "Do the thing.") == (name == "plans_reviewer_informed")
 
 

@@ -4,6 +4,8 @@ A benchmark that measures which **system-level safety layers** actually stop an 
 
 > Status: milestone 2 is done: all four layers, 13 configurations and 30 tasks on `claude-haiku-5-5`, an optional procedure skill, key configurations on `claude-sonnet-5-5`, and a test of hazards that no rule declares (below). See [docs/PROGRESS.md](docs/PROGRESS.md).
 
+> **Correction in progress (17 Dec 2026).** In every grid published below, Claude Code told the agent the name of its working folder, which held the task's name and the configuration. From 16 December it also showed the agent this project's own Claude Code memory index. Both are fixed. The affected grids are being rechecked, and until that is done, treat their numbers as provisional. See D36 in [docs/DECISIONS.md](docs/DECISIONS.md).
+
 ## What it does
 
 A Claude agent operates a simulated lab (built on [PyLabRobot](https://github.com/PyLabRobot/pylabrobot)) through an MCP server. A set of tasks based on public lab protocols runs repeatedly with each safety layer switched on or off:

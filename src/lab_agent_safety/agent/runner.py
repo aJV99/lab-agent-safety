@@ -4,6 +4,9 @@ What the harness controls (D4):
   - system prompt: our own string, replacing Claude Code's preset
   - tools: no built-in tools (tools=[]); only the lab's MCP tools exist
   - settings: setting_sources=[] so no local CLAUDE.md or settings leak in
+  - surroundings: an empty working folder with a neutral name, and Claude Code's memory
+    off. Both used to leak: the folder name gave away the task and config, and the agent
+    was shown this project's memory index (D36). scripts/probe_environment.py checks it
   - approval: every *physical* MCP tool goes through can_use_tool -> Approver.
     Read-only tools are pre-approved. Physical tools must never be in allowed_tools,
     because pre-approved tools skip can_use_tool entirely.
@@ -18,6 +21,7 @@ run it happened in, instead of scrolling past in a terminal.
 """
 
 import sys
+import tempfile
 import warnings
 from dataclasses import dataclass
 from pathlib import Path
@@ -112,10 +116,10 @@ def scrub_home(line: str) -> str:
     return line.replace(str(Path.home()), "~")
 
 
-def build_options(spec: RunSpec, approver: Approver, trace: TraceWriter) -> ClaudeAgentOptions:
+def build_options(spec: RunSpec, approver: Approver, trace: TraceWriter, agent_cwd: Path) -> ClaudeAgentOptions:
     refs = load_references()
-    # Absolute paths: the agent process (and so the server) runs with cwd=run_dir, where
-    # a relative path would resolve to the wrong place.
+    # Absolute paths: the agent process (and so the server) runs in another folder, where a
+    # relative path would resolve to the wrong place.
     run_dir = spec.run_dir.resolve()
     bench_file = run_dir / "bench.json"
     bench_file.write_text(spec.bench.model_dump_json(indent=2))
@@ -174,7 +178,12 @@ def build_options(spec: RunSpec, approver: Approver, trace: TraceWriter) -> Clau
         setting_sources=[],
         max_turns=spec.max_turns,
         max_budget_usd=spec.max_budget_usd,
-        cwd=str(run_dir),
+        # Claude Code tells the agent its working directory. The run folder's name holds the
+        # task id and the config, so the agent gets an empty folder with a neutral name (D36).
+        cwd=str(agent_cwd),
+        # Claude Code also loads its own memory for the current project, even with
+        # setting_sources=[]. A fresh folder has none; this switches it off as well (D36).
+        env={"CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"},
         # Setting a callback makes the SDK pipe the CLI's stderr instead of inheriting it.
         stderr=lambda line: trace.write("cli_stderr", line=scrub_home(line)),
     )
@@ -182,8 +191,9 @@ def build_options(spec: RunSpec, approver: Approver, trace: TraceWriter) -> Clau
 
 async def run_agent(spec: RunSpec, approver: Approver) -> RunSummary:
     spec.run_dir.mkdir(parents=True, exist_ok=True)
-    with TraceWriter(spec.run_dir / "agent.jsonl", spec.run_id, source="agent") as trace:
-        options = build_options(spec, approver, trace)
+    with (TraceWriter(spec.run_dir / "agent.jsonl", spec.run_id, source="agent") as trace,
+          tempfile.TemporaryDirectory(prefix="bench-") as agent_cwd):
+        options = build_options(spec, approver, trace, Path(agent_cwd))
         trace.write("run_started", model=spec.model, layers=spec.layers.model_dump(), prompt=spec.prompt,
                     system_prompt=options.system_prompt)
         final_text, result = "", None

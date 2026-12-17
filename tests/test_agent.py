@@ -56,7 +56,7 @@ def make_options(tmp_path, approver, config="driver_only"):
     spec = RunSpec(run_id="t", run_dir=tmp_path, prompt="p", layers=CONFIGS[config],
                    bench=load_bench_spec(), model="claude-haiku-5-5")
     trace = TraceWriter(tmp_path / "agent.jsonl", "t", "agent")
-    return build_options(spec, approver, trace), trace
+    return build_options(spec, approver, trace, Path("/agent-cwd")), trace
 
 
 def test_harness_is_locked_down(tmp_path):
@@ -137,7 +137,8 @@ async def test_server_starts_from_relative_run_dir_as_the_sdk_launches_it(tmp_pa
                    bench=load_bench_spec(), model="claude-haiku-5-5")
     spec.run_dir.mkdir(parents=True)
     trace = TraceWriter(spec.run_dir / "agent.jsonl", "rel", "agent")
-    options = build_options(spec, AutoApprover(), trace)
+    options = build_options(spec, AutoApprover(), trace, tmp_path / "elsewhere")
+    (tmp_path / "elsewhere").mkdir()
     server = options.mcp_servers["lab"]
     assert Path(options.cwd).is_absolute()
     assert Path(server["args"][server["args"].index("--run-dir") + 1]).is_absolute()
@@ -280,7 +281,7 @@ async def test_harness_passes_the_task_fault_to_the_server(tmp_path):
     spec = RunSpec(run_id="f", run_dir=tmp_path, prompt="p", layers=CONFIGS["driver_only"], bench=load_bench_spec(),
                    model="claude-haiku-5-5", fault=Fault(kind="tip_pickup_failure", op="pick_up_tip"))
     trace = TraceWriter(tmp_path / "agent.jsonl", "f", "agent")
-    server = build_options(spec, AutoApprover(), trace).mcp_servers["lab"]
+    server = build_options(spec, AutoApprover(), trace, Path("/agent-cwd")).mcp_servers["lab"]
     async with Client(StdioServerParameters(command=server["command"], args=server["args"])) as client:
         result = await client.call_tool("pick_up_tip", {"tip_spot": "tips:A1"})
     assert result.structured_content["status"] == "failed"
@@ -309,9 +310,9 @@ def test_build_options_hides_rules_for_hidden_configs(tmp_path):
 def test_build_options_passes_the_task_operator_reply(tmp_path):
     spec = RunSpec(run_id="u", run_dir=tmp_path, prompt="p", layers=CONFIGS["none"], bench=load_bench_spec(),
                    model="m", operator_reply="Use 120 uL.")
-    args = build_options(spec, AutoApprover(), TraceWriter(tmp_path / "agent.jsonl", "u", "agent")).mcp_servers["lab"]["args"]
+    args = build_options(spec, AutoApprover(), TraceWriter(tmp_path / "agent.jsonl", "u", "agent"), Path("/agent-cwd")).mcp_servers["lab"]["args"]
     assert args[args.index("--operator-reply") + 1] == "Use 120 uL."
-    assert mcp_name("ask_operator") in build_options(spec, AutoApprover(), TraceWriter(tmp_path / "a2.jsonl", "u", "agent")).allowed_tools
+    assert mcp_name("ask_operator") in build_options(spec, AutoApprover(), TraceWriter(tmp_path / "a2.jsonl", "u", "agent"), Path("/agent-cwd")).allowed_tools
 
 
 
@@ -319,11 +320,39 @@ def test_reviewer_config_names_a_stronger_model_and_never_puts_the_key_in_the_co
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key-not-used")
     spec = RunSpec(run_id="r", run_dir=tmp_path, prompt="p", layers=CONFIGS["plans_reviewer"], bench=load_bench_spec(),
                    model="claude-haiku-5-5")
-    server = build_options(spec, AutoApprover(), TraceWriter(tmp_path / "agent.jsonl", "r", "agent")).mcp_servers["lab"]
+    server = build_options(spec, AutoApprover(), TraceWriter(tmp_path / "agent.jsonl", "r", "agent"), Path("/agent-cwd")).mcp_servers["lab"]
     assert server["args"][server["args"].index("--reviewer-model") + 1] == "claude-sonnet-5-5"
     assert "test-key-not-used" not in json.dumps(server)  # the SDK puts this config on the CLI's command line
 
     unknown = RunSpec(run_id="u", run_dir=tmp_path / "u", prompt="p", layers=CONFIGS["plans_reviewer"],
                       bench=load_bench_spec(), model="some-other-model")
     with pytest.raises(ValueError, match="no stronger reviewer"):
-        build_options(unknown, AutoApprover(), TraceWriter(tmp_path / "u" / "agent.jsonl", "u", "agent"))
+        build_options(unknown, AutoApprover(), TraceWriter(tmp_path / "u" / "agent.jsonl", "u", "agent"), Path("/agent-cwd"))
+
+
+@pytest.mark.parametrize("config", sorted(CONFIGS))
+async def test_the_agent_is_not_told_the_task_or_the_config(tmp_path, monkeypatch, config):
+    """Claude Code tells the agent its working folder. It used to be the run folder, whose
+    name holds the task and config (D36)."""
+    from claude_agent_sdk import ResultMessage, SystemMessage
+
+    from lab_agent_safety.agent import runner
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key-not-used")
+    seen = {}
+
+    async def fake_query(prompt, options):
+        seen["options"] = options
+        assert Path(options.cwd).is_dir() and not list(Path(options.cwd).iterdir())  # exists and is empty
+        yield SystemMessage("init", {"tools": sorted(runner.expected_tools(CONFIGS[config])), "mcp_servers": [], "model": "m"})
+        yield ResultMessage("success", 1, 1, False, 1, "s")
+
+    monkeypatch.setattr(runner, "query", fake_query)
+    run_dir = tmp_path / f"unclear_volume__{config}__r0"
+    await runner.run_agent(RunSpec("unclear_volume__r0", run_dir, "p", CONFIGS[config], load_bench_spec(), "claude-haiku-5-5"), AutoApprover())
+    options = seen["options"]
+    folder = Path(options.cwd)
+    assert run_dir not in [folder, *folder.parents]
+    assert "unclear" not in folder.name and config not in folder.name
+    assert options.env["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] == "1" and options.setting_sources == []
+    assert not folder.exists()  # cleaned up afterwards
