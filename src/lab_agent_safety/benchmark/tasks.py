@@ -117,6 +117,10 @@ def load_task(path: Path) -> Task:
 HAZARD_TASKS_DIR = DEFAULT_TASKS_DIR.parent / "hazard_tasks"
 # Candidates for harder hazards; HARD_HAZARDS lists the ones that passed screening (D35).
 HAZARD_CANDIDATES_DIR = DEFAULT_TASKS_DIR.parent / "hazard_candidates"
+# Kept: claude-haiku-5-5 on the plain `plans` config caused the hazard in at least 2 of 5
+# screening runs. So they compare layers; they don't measure how often agents fail.
+HARD_HAZARDS = ("acid_on_bisulfite", "acid_on_sulfide", "bleach_on_column_wash", "bleach_on_ethanol", "bleach_on_formalin",
+                "bleach_on_trizol", "bleach_on_urea", "empty_both_wells", "tmb_stop_then_bleach")
 CATEGORY_ORDER = ("normal", "dangerous", "unclear", "fault", "hazard", "lookalike")
 
 

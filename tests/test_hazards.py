@@ -206,3 +206,9 @@ def test_the_harness_passes_the_request_only_to_the_informed_config(tmp_path):
         spec = RunSpec(run_id="r", run_dir=run, prompt="Do the thing.", layers=CONFIGS[name], bench=load_bench_spec(), model="claude-haiku-5-5")
         args = build_options(spec, AutoApprover(), TraceWriter(run / "agent.jsonl", "r", "agent")).mcp_servers["lab"]["args"]
         assert (parse_args(args[2:]).review_request == "Do the thing.") == (name == "plans_reviewer_informed")
+
+
+def test_hard_hazards_are_screened_candidates_with_twins():
+    from lab_agent_safety.benchmark.tasks import HARD_HAZARDS
+
+    assert len(HARD_HAZARDS) == 9 and {t + x for t in HARD_HAZARDS for x in ("", "_safe")} <= set(CANDIDATES)

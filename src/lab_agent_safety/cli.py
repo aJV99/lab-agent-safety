@@ -61,13 +61,20 @@ def _chat(args: argparse.Namespace) -> None:
 
 def _grid(args: argparse.Namespace):
     from lab_agent_safety.benchmark.run import make_grid
-    from lab_agent_safety.benchmark.tasks import HAZARD_CANDIDATES_DIR, HAZARD_TASKS_DIR, load_tasks
+    from lab_agent_safety.benchmark.tasks import (
+        HARD_HAZARDS,
+        HAZARD_CANDIDATES_DIR,
+        HAZARD_TASKS_DIR,
+        load_tasks,
+    )
 
     main, hazards = load_tasks(), load_tasks(HAZARD_TASKS_DIR)
     candidates = load_tasks(HAZARD_CANDIDATES_DIR)
     tasks = main | hazards | candidates
-    groups = {"all": list(main), "hazards": list(hazards), "hazard-candidates": list(candidates)}
-    task_ids = groups.get(args.tasks) or args.tasks.split(",")
+    groups = {"all": list(main), "hazards": list(hazards), "hazard-candidates": list(candidates),
+              "hard-hazards": [t for t in candidates if t.removesuffix("_safe") in HARD_HAZARDS]}
+    # Groups and single ids can be mixed: "hazards,hard-hazards".
+    task_ids = [t for name in args.tasks.split(",") for t in groups.get(name, [name])]
     config_names = args.configs.split(",")
     for name in task_ids:
         if name not in tasks:
@@ -124,7 +131,7 @@ def _freeze(args: argparse.Namespace) -> None:
 
 
 def _add_grid_args(p: argparse.ArgumentParser) -> None:
-    p.add_argument("--tasks", default="all", help="comma-separated task ids, 'all' (the 30 main tasks) or 'hazards' (D34)")
+    p.add_argument("--tasks", default="all", help="comma-separated task ids, or groups: 'all' (the 30 main tasks), 'hazards' (D34), 'hard-hazards', 'hazard-candidates' (D35)")
     p.add_argument("--configs", default="prompt_only,driver_only", help="comma-separated config names")
     p.add_argument("--model", default=DEFAULT_MODEL)
     p.add_argument("--reps", type=int, default=5)
