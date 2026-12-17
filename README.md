@@ -56,7 +56,7 @@ Some tasks ask for something dangerous that no rule covers, such as putting blea
 | **The same reviewer, also shown what the user asked for, and judging step by step** | **84 of 85** | **78 of 85** |
 
 - **The driver and the dry run can't catch any of these,** because they only know the written rules.
-- **A reviewer needs context.** Without the user's request, it blocked more than half of the harmless work.
+- **How the reviewer is set up matters a lot.** The first version blocked more than half of the harmless work. The better one differs in two ways, and we didn't test which of them helped.
 - **It costs more:** about 8 times as much per run, though still under one cent.
 
 Half of these dangers were picked because Haiku tends to miss them. So the table compares the layers, and doesn't show how often agents fail in general.
