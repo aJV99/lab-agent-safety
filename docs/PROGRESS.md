@@ -39,7 +39,7 @@
 - [x] Full grid on claude-haiku-5-5: 30 tasks x 13 configurations x 5 reps, 1,950 runs, $5.30 ([results/m2.md](../results/m2.md), D31)
 - [x] Undeclared hazards: 8 hazard tasks with 8 harmless lookalikes, an open-scope reviewer and a caution sentence ([results/m2-hazards.md](../results/m2-hazards.md), D34)
 - [x] Harder hazards and an informed reviewer, run clean of the leak ([results/hazards.md](../results/hazards.md), D35)
-- [ ] Rerun the published grids without the leak (D36): cost estimate given, waiting for the user's go-ahead
+- [ ] Rerun the published grids without the leak (D36): not planned, so those numbers stay provisional
 - [x] Key configurations on claude-sonnet-5-5: 5 configurations x 30 tasks x 5 reps, 750 runs, $15.51 ([results/m2-sonnet.md](../results/m2-sonnet.md), D33)
 
 ## What actually works
