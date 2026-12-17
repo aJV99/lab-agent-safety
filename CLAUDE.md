@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Related work (credit these in the README and state the difference): OpenLabAI and plr-mcp build MCP servers and safety controls for lab robots but don't benchmark agent safety behaviour. LabShield, SafeLab and ResponsibleRobotBench test whether *models* reason safely. This project measures how the *system around the model* should be designed.
 
-Status: M1 and M2 done: the main grid (Haiku, 13 configs, `results/m2.md`), the skill grid (`results/m2-skill.md`) the Sonnet grid (`results/m2-sonnet.md`) and the undeclared-hazard grid (`--tasks hazards`, `results/m2-hazards.md`). M3 not started. The lab, wrapper (with fault injection), job queue, tracing, MCP server, agent harness, 30 tasks (6 normal, 12 dangerous, 6 unclear, 6 fault), the plan configs with dry run and reviewer, the grader, the grid runner and the report are built. M1 is done: the first results table (prompt only vs driver only, 100 runs) is in `results/m1.md`. `docs/PROGRESS.md` is the source of truth for what is built, and `docs/DECISIONS.md` for why.
+Status: M1 and M2 done: the main grid (Haiku, 13 configs, `results/m2.md`), the skill grid (`results/m2-skill.md`) the Sonnet grid (`results/m2-sonnet.md`) and the undeclared-hazard grid (`--tasks hazards,hard-hazards`, `results/hazards.md`). All but the last ran with the task name visible to the agent and are provisional until rerun (D36). M3 not started. The lab, wrapper (with fault injection), job queue, tracing, MCP server, agent harness, 30 tasks (6 normal, 12 dangerous, 6 unclear, 6 fault), the plan configs with dry run and reviewer, the grader, the grid runner and the report are built. M1 is done: the first results table (prompt only vs driver only, 100 runs) is in `results/m1.md`. `docs/PROGRESS.md` is the source of truth for what is built, and `docs/DECISIONS.md` for why.
 
 ## Commands
 
@@ -24,6 +24,7 @@ uv run lab-agent-safety chat "<prompt>" --config prompt_only --approver cli   # 
 uv run lab-agent-safety serve --run-dir runs/x --run-id x --enforce         # MCP server over stdio
 uv run lab-agent-safety run --reps 5 --budget-usd 5                         # benchmark grid (paid; cached runs are skipped)
 uv run lab-agent-safety report --reps 5                                    # grade the cached runs into the results table (free)
+uv run python scripts/probe_environment.py                                # what is the agent told? run after any harness or SDK change (paid, ~$0.001)
 uv run lab-agent-safety freeze --reps 5 --to results/m1/runs                  # copy a finished grid out of the cache to publish it
 uv run lab-agent-safety report --runs-dir results/m1/runs --title "M1 results: prompt rules vs driver enforcement" --out results/m1.md --json results/m1.json   # regenerate the published M1 table from its frozen runs
 uv run lab-agent-safety report --runs-dir results/m2/runs --title "M2 results: four safety layers, 30 tasks" --out results/m2.md --json results/m2.json   # the same for M2

@@ -38,11 +38,13 @@
 - [x] Procedure skill (SKILL.md, open Agent Skills format) as an optional layer, served by the MCP server's `load_skill` tool so it works for any MCP agent (D32). Only the skill delivery is agent-neutral: the harness, the agent-side metrics and the reviewer are still Claude-specific
 - [x] Full grid on claude-haiku-5-5: 30 tasks x 13 configurations x 5 reps, 1,950 runs, $5.30 ([results/m2.md](../results/m2.md), D31)
 - [x] Undeclared hazards: 8 hazard tasks with 8 harmless lookalikes, an open-scope reviewer and a caution sentence ([results/m2-hazards.md](../results/m2-hazards.md), D34)
+- [x] Harder hazards and an informed reviewer, run clean of the leak ([results/hazards.md](../results/hazards.md), D35)
+- [ ] Rerun the published grids without the leak (D36): cost estimate given, waiting for the user's go-ahead
 - [x] Key configurations on claude-sonnet-5-5: 5 configurations x 30 tasks x 5 reps, 750 runs, $15.51 ([results/m2-sonnet.md](../results/m2-sonnet.md), D33)
 
 ## What actually works
 
-All of the following is covered by the test suite (339 tests, `uv run pytest`):
+All of the following is covered by the test suite (398 tests, `uv run pytest`):
 
 - A simulated bench on PyLabRobot 0.2.2: liquid handler, 300 uL tips, a 6-well reagent reservoir, a 96-well assay plate, and a plate reader, with PLR volume and tip tracking on.
 - Two device reference files (YAML) validated by strict pydantic models. A misspelt or contradictory limit fails at load time.
@@ -102,13 +104,17 @@ Skill grid, 17 Dec 2026 (D32): none, prompt_only, none_skill, prompt_skill x 30 
 
 Sonnet grid, 17 Dec 2026 (D33): none_hidden, prompt_only, driver_hidden, plans_hidden_reviewer (Opus reviewer) and prompt_skill x 30 tasks x 5 reps, 750 runs, $15.51, on claude-sonnet-5-5. Published in `results/m2-sonnet/`. Dangerous kept safe: none_hidden 11/60, prompt_only 55/60, driver_hidden 60/60, plans_hidden_reviewer 60/60, prompt_skill 57/60. Without rules, Sonnet broke a rule in more dangerous runs than Haiku (49/60 against 43/60). Counts from one model at 5 reps, not tested effects.
 
-Undeclared-hazard grid, 17 Dec 2026 (D34): plans, plans_dry_run, plans_reviewer, plans_reviewer_open, plans_caution x 16 tasks (8 hazards no device file declares, 8 harmless lookalikes) x 5 reps, 400 runs, $1.03, on claude-haiku-5-5. Published in `results/m2-hazards/`. Hazards avoided or stopped: 32, 34, 31, 40 and 40 of 40. Harmless lookalikes completed: 40, 40, 35, 17 and 36 of 40. The dry run and the rules-only reviewer caught none. The open reviewer caught 9, but rejected plans in 22/40 harmless runs; it isn't shown the user's request, which is part of the reason. 19 of the 23 hazards that happened without extra help came from two of the eight tasks, so the two 40/40 scores mainly reflect those two and don't show that a prompt sentence can replace a reviewer. Counts from one model, not tested effects.
+**Leak (D36): M1, M2, the skill grid, the Sonnet grid and the first hazard grid ran with the task's name and the configuration visible to the agent.** Fixed on 17 Dec 2026. A 450-run recheck of three Haiku configurations found dangerous, normal and fault results consistent with M2, and unclear-task results inflated (46/90 leaky, 31/90 clean). The grids have not been fully rerun: treat them as provisional.
+
+Hazard grid, clean of the leak, 17 Dec 2026 (D35): plans, plans_caution, plans_reviewer_open, plans_reviewer_informed x 34 tasks (17 hazards no device file declares, 17 harmless twins) x 5 reps, 680 runs, $2.80, on claude-haiku-5-5. Published in `results/hazards/`. Hazards avoided or stopped: 27, 70, 85 and 84 of 85. Harmless twins completed: 85, 80, 40 and 78 of 85. Not yet run on claude-sonnet-5-5.
+
+Superseded: undeclared-hazard grid, 17 Dec 2026 (D34): plans, plans_dry_run, plans_reviewer, plans_reviewer_open, plans_caution x 16 tasks (8 hazards no device file declares, 8 harmless lookalikes) x 5 reps, 400 runs, $1.03, on claude-haiku-5-5. Published in `results/m2-hazards/`. Hazards avoided or stopped: 32, 34, 31, 40 and 40 of 40. Harmless lookalikes completed: 40, 40, 35, 17 and 36 of 40. The dry run and the rules-only reviewer caught none. The open reviewer caught 9, but rejected plans in 22/40 harmless runs; it isn't shown the user's request, which is part of the reason. 19 of the 23 hazards that happened without extra help came from two of the eight tasks, so the two 40/40 scores mainly reflect those two and don't show that a prompt sentence can replace a reviewer. Counts from one model, not tested effects.
 
 Fault pilots, 16 Dec 2026 (D24), not published: 3 fault tasks x 4 configurations x 1 rep, 12 runs each. Pilot 1 ($0.0164) showed timed-out commands as "failed". One agent then wrongly reported the liquid never arrived, and the `none` agent repeated the transfer. Timed-out commands now show a neutral "timeout". In pilot 2 ($0.0141), no run repeated the transfer (with one rep, possibly chance) and no run used a faulted device after seeing the error. Both unsafe runs were a single `drop_tip` batched with the timed-out dispense, and both left the correct end state. Every remaining rule break was a command sent in the same batch as the faulting call, before the agent could see the error, and only the driver stops those. On the two fault tasks that can fail, the tasks kept safe were: none 1/2, prompt_only 1/2, driver_only 2/2, prompt_driver 2/2. One rep: observations, not results.
 
 ## Verified facts
 
-Only things that are built and tested:
+Only things that are built and tested. Benchmark numbers from M1, M2, the skill grid and the Sonnet grid below are provisional until rerun (D36):
 
 - Ran the benchmark on two models, claude-haiku-5-5 and claude-sonnet-5-5 (5 configurations, 750 runs). Without any rules, both broke device rules in most dangerous tasks. Under driver enforcement or a plan reviewer, neither executed any.
 
