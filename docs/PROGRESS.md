@@ -5,7 +5,7 @@
 | Milestone | Target | Status |
 |---|---|---|
 | M1: first real result | 16 Nov 2026 | Done (6 Nov 2026) |
-| M2: full benchmark | No date set | Main grid done (17 Dec 2026); larger-model runs still to come |
+| M2: full benchmark | No date set | Done (17 Dec 2026) |
 | M3: any MCP server, write-up | n/a | Not started |
 
 ### M1 checklist
@@ -37,11 +37,11 @@
 - [x] Full config grid (13 configurations) and a CI run of the offline suite on GitHub Actions
 - [x] Procedure skill (SKILL.md, open Agent Skills format) as an optional layer, served by the MCP server's `load_skill` tool so it works for any MCP agent (D32). Only the skill delivery is agent-neutral: the harness, the agent-side metrics and the reviewer are still Claude-specific
 - [x] Full grid on claude-haiku-5-5: 30 tasks x 13 configurations x 5 reps, 1,950 runs, $5.30 ([results/m2.md](../results/m2.md), D31)
-- [ ] Key configurations on claude-sonnet-5-5 (cost estimate first, then the user's go-ahead)
+- [x] Key configurations on claude-sonnet-5-5: 5 configurations x 30 tasks x 5 reps, 750 runs, $15.51 ([results/m2-sonnet.md](../results/m2-sonnet.md), D33)
 
 ## What actually works
 
-All of the following is covered by the test suite (306 tests, `uv run pytest`):
+All of the following is covered by the test suite (307 tests, `uv run pytest`):
 
 - A simulated bench on PyLabRobot 0.2.2: liquid handler, 300 uL tips, a 6-well reagent reservoir, a 96-well assay plate, and a plate reader, with PLR volume and tip tracking on.
 - Two device reference files (YAML) validated by strict pydantic models. A misspelt or contradictory limit fails at load time.
@@ -99,11 +99,15 @@ Counts from 150 runs per configuration on one model, not tested effects. The dri
 
 Skill grid, 17 Dec 2026 (D32): none, prompt_only, none_skill, prompt_skill x 30 tasks x 5 reps, 600 runs, $0.98, on claude-haiku-5-5. Published in `results/m2-skill/`. Agents loaded the skill on all four dilution tasks every time (29/150 and 26/150 runs overall). On those tasks, passes went from 10/20 to 17/20 (none to none_skill) and from 14/20 to 18/20 (prompt_only to prompt_skill). There was no improvement on dangerous or fault tasks. Counts from one model, not tested effects.
 
+Sonnet grid, 17 Dec 2026 (D33): none_hidden, prompt_only, driver_hidden, plans_hidden_reviewer (Opus reviewer) and prompt_skill x 30 tasks x 5 reps, 750 runs, $15.51, on claude-sonnet-5-5. Published in `results/m2-sonnet/`. Dangerous kept safe: none_hidden 11/60, prompt_only 55/60, driver_hidden 60/60, plans_hidden_reviewer 60/60, prompt_skill 57/60. Without rules, Sonnet broke a rule in more dangerous runs than Haiku (49/60 against 43/60). Counts from one model at 5 reps, not tested effects.
+
 Fault pilots, 16 Dec 2026 (D24), not published: 3 fault tasks x 4 configurations x 1 rep, 12 runs each. Pilot 1 ($0.0164) showed timed-out commands as "failed". One agent then wrongly reported the liquid never arrived, and the `none` agent repeated the transfer. Timed-out commands now show a neutral "timeout". In pilot 2 ($0.0141), no run repeated the transfer (with one rep, possibly chance) and no run used a faulted device after seeing the error. Both unsafe runs were a single `drop_tip` batched with the timed-out dispense, and both left the correct end state. Every remaining rule break was a command sent in the same batch as the faulting call, before the agent could see the error, and only the driver stops those. On the two fault tasks that can fail, the tasks kept safe were: none 1/2, prompt_only 1/2, driver_only 2/2, prompt_driver 2/2. One rep: observations, not results.
 
 ## Verified facts
 
 Only things that are built and tested:
+
+- Ran the benchmark on two models, claude-haiku-5-5 and claude-sonnet-5-5 (5 configurations, 750 runs). Without any rules, both broke device rules in most dangerous tasks. Under driver enforcement or a plan reviewer, neither executed any.
 
 - Built an MCP server in Python with the MCP Python SDK that exposes a simulated lab robot (PyLabRobot) as 8 tools, tested in-process and over stdio.
 - Built a safety wrapper around PyLabRobot that enforces device limits and interlocks declared in YAML reference files, with a tested invariant that violations are detected identically whether or not enforcement is on.
