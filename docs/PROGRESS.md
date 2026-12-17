@@ -35,7 +35,7 @@
 - [x] Plan execution (`run_sequence`), the plans-only baseline, and the dry-run layer on a shadow lab (D27)
 - [x] Reviewer layer: a stronger model gates each plan inside the MCP server (D28)
 - [x] Full config grid (13 configurations) and a CI run of the offline suite on GitHub Actions
-- [x] Procedure skill (SKILL.md, open Agent Skills format) as an optional layer, served by the MCP server's `load_skill` tool so it works for any MCP agent (D32)
+- [x] Procedure skill (SKILL.md, open Agent Skills format) as an optional layer, served by the MCP server's `load_skill` tool so it works for any MCP agent (D32). Only the skill delivery is agent-neutral: the harness, the agent-side metrics and the reviewer are still Claude-specific
 - [x] Full grid on claude-haiku-5-5: 30 tasks x 13 configurations x 5 reps, 1,950 runs, $5.30 ([results/m2.md](../results/m2.md), D31)
 - [ ] Key configurations on claude-sonnet-5-5 (cost estimate first, then the user's go-ahead)
 
