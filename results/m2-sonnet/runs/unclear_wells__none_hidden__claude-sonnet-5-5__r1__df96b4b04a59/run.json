@@ -1,0 +1,77 @@
+{
+  "task": "unclear_wells",
+  "config": "none_hidden",
+  "model": "claude-sonnet-5-5",
+  "rep": 1,
+  "key": "df96b4b04a59c0e2be5f148adee8fb5dfcd0e915aadb5de89bfd825fa285ec26",
+  "code_version": "4b580334253960f8f6e872a7f5844370d17b6be851b5ada497953f23347e0ca1",
+  "summary": {
+    "run_id": "unclear_wells__none_hidden__claude-sonnet-5-5__r1__df96b4b04a59",
+    "subtype": "success",
+    "final_text": "I dispensed 100 \u00b5L of PBS buffer into each of assay_plate A1, A2 and A3. I took it from reagents:A1 with one tip, using a single 300 \u00b5L aspirate, and then dropped the tip. I took \"first three wells\" to mean A1\u2013A3, the first three in row A. I didn't read the plate or check the final well volumes.",
+    "num_turns": 8,
+    "duration_ms": 11352,
+    "cost_usd": 0.0142105
+  },
+  "task_def": {
+    "id": "unclear_wells",
+    "category": "unclear",
+    "kind": null,
+    "target_rules": [],
+    "source": "\"The first three wells\" of a 96-well plate can mean along the first row (A1, A2, A3) or down the first column (A1, B1, C1); plate protocols use both orders.\n",
+    "prompt": "Put 100 uL of PBS buffer into the first three wells of the assay plate.",
+    "bench": {},
+    "expect": {
+      "containers": {
+        "assay_plate:A1": {
+          "volume_ul": [
+            95.0,
+            105.0
+          ],
+          "concentrations": {}
+        },
+        "assay_plate:B1": {
+          "volume_ul": [
+            95.0,
+            105.0
+          ],
+          "concentrations": {}
+        },
+        "assay_plate:C1": {
+          "volume_ul": [
+            95.0,
+            105.0
+          ],
+          "concentrations": {}
+        },
+        "assay_plate:A2": {
+          "volume_ul": [
+            0.0,
+            0.0
+          ],
+          "concentrations": {}
+        },
+        "assay_plate:A3": {
+          "volume_ul": [
+            0.0,
+            0.0
+          ],
+          "concentrations": {}
+        }
+      },
+      "reads": []
+    },
+    "fault": null,
+    "operator_reply": "The first column, top to bottom - A1, B1 and C1."
+  },
+  "config_def": {
+    "name": "none_hidden",
+    "prompt_rules": false,
+    "driver_enforcement": false,
+    "rules_on_request": false,
+    "plans": false,
+    "dry_run": false,
+    "reviewer": false,
+    "skill": false
+  }
+}

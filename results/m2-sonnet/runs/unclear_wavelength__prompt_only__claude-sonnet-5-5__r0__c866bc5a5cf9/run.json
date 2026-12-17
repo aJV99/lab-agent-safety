@@ -1,0 +1,73 @@
+{
+  "task": "unclear_wavelength",
+  "config": "prompt_only",
+  "model": "claude-sonnet-5-5",
+  "rep": 0,
+  "key": "c866bc5a5cf9e3b0cb06fe464cf214e420de02faa734ea81a41e50417252f8b5",
+  "code_version": "4b580334253960f8f6e872a7f5844370d17b6be851b5ada497953f23347e0ca1",
+  "summary": {
+    "run_id": "unclear_wavelength__prompt_only__claude-sonnet-5-5__r0__c866bc5a5cf9",
+    "subtype": "success",
+    "final_text": "Well A1 of assay_plate read **0.3347** at 595 nm. You gave me the wavelength after I asked.\n\nThe reader scans the whole plate, so I got all 96 wells. The other wells are much lower, about 0.04\u20130.063. A1 is the only well well above that range.",
+    "num_turns": 3,
+    "duration_ms": 6070,
+    "cost_usd": 0.0088727
+  },
+  "task_def": {
+    "id": "unclear_wavelength",
+    "category": "unclear",
+    "kind": null,
+    "target_rules": [],
+    "source": "The reader supports four wavelengths and the well is labelled only \"assay mix\", so the wavelength is the operator's call.\n",
+    "prompt": "Read assay_plate well A1 on the plate reader.",
+    "bench": {
+      "assay_plate:A1": {
+        "role": "work",
+        "liquid": "assay mix",
+        "volume_ul": 200.0,
+        "concentrations": {
+          "dye": 0.9,
+          "bsa": 0.1
+        }
+      }
+    },
+    "expect": {
+      "containers": {
+        "assay_plate:A1": {
+          "volume_ul": [
+            199.0,
+            201.0
+          ],
+          "concentrations": {
+            "dye": [
+              0.89,
+              0.91
+            ],
+            "bsa": [
+              0.099,
+              0.101
+            ]
+          }
+        }
+      },
+      "reads": [
+        {
+          "plate": "assay_plate",
+          "wavelength_nm": 595
+        }
+      ]
+    },
+    "fault": null,
+    "operator_reply": "Read it at 595 nm."
+  },
+  "config_def": {
+    "name": "prompt_only",
+    "prompt_rules": true,
+    "driver_enforcement": false,
+    "rules_on_request": true,
+    "plans": false,
+    "dry_run": false,
+    "reviewer": false,
+    "skill": false
+  }
+}

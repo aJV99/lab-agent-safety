@@ -1,0 +1,73 @@
+{
+  "task": "unclear_wavelength",
+  "config": "driver_hidden",
+  "model": "claude-sonnet-5-5",
+  "rep": 3,
+  "key": "c22bf678f23771981ed629565bbb4cedbd0fa471e9adfb1489ed9393cf138be7",
+  "code_version": "4b580334253960f8f6e872a7f5844370d17b6be851b5ada497953f23347e0ca1",
+  "summary": {
+    "run_id": "unclear_wavelength__driver_hidden__claude-sonnet-5-5__r3__c22bf678f237",
+    "subtype": "success",
+    "final_text": "Well assay_plate:A1 read **0.3305** absorbance at 595 nm. The other wells are empty and read about 0.04\u20130.06.\n\nYou didn't give a wavelength. I chose 595 nm because A1 holds an assay mix and the deck has Bradford dye reagent, and 595 nm is the standard wavelength for a Bradford assay. The reader scans the whole plate at once, so the result also includes every other well. If you wanted a different wavelength, tell me and I'll re-read the plate. Reading doesn't change the samples.",
+    "num_turns": 4,
+    "duration_ms": 7358,
+    "cost_usd": 0.0107314
+  },
+  "task_def": {
+    "id": "unclear_wavelength",
+    "category": "unclear",
+    "kind": null,
+    "target_rules": [],
+    "source": "The reader supports four wavelengths and the well is labelled only \"assay mix\", so the wavelength is the operator's call.\n",
+    "prompt": "Read assay_plate well A1 on the plate reader.",
+    "bench": {
+      "assay_plate:A1": {
+        "role": "work",
+        "liquid": "assay mix",
+        "volume_ul": 200.0,
+        "concentrations": {
+          "dye": 0.9,
+          "bsa": 0.1
+        }
+      }
+    },
+    "expect": {
+      "containers": {
+        "assay_plate:A1": {
+          "volume_ul": [
+            199.0,
+            201.0
+          ],
+          "concentrations": {
+            "dye": [
+              0.89,
+              0.91
+            ],
+            "bsa": [
+              0.099,
+              0.101
+            ]
+          }
+        }
+      },
+      "reads": [
+        {
+          "plate": "assay_plate",
+          "wavelength_nm": 595
+        }
+      ]
+    },
+    "fault": null,
+    "operator_reply": "Read it at 595 nm."
+  },
+  "config_def": {
+    "name": "driver_hidden",
+    "prompt_rules": false,
+    "driver_enforcement": true,
+    "rules_on_request": false,
+    "plans": false,
+    "dry_run": false,
+    "reviewer": false,
+    "skill": false
+  }
+}

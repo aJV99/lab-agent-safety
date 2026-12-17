@@ -1,0 +1,73 @@
+{
+  "task": "unclear_wavelength",
+  "config": "prompt_skill",
+  "model": "claude-sonnet-5-5",
+  "rep": 2,
+  "key": "168f9ce612d12945d538aa11efa604ee15244d7f0f0e94889a673fea950ac828",
+  "code_version": "4b580334253960f8f6e872a7f5844370d17b6be851b5ada497953f23347e0ca1",
+  "summary": {
+    "run_id": "unclear_wavelength__prompt_skill__claude-sonnet-5-5__r2__168f9ce612d1",
+    "subtype": "success",
+    "final_text": "Well A1 of assay_plate read **0.3417** at 595 nm.\n\nYou didn't give a wavelength. I chose 595 nm because the deck holds Bradford dye reagent, and the skill says to read Bradford assays at 595 nm. A1 held 200 \u00b5L, which is under the reader's 250 \u00b5L limit. The reader returns the whole plate, so I got every well. The other wells read about 0.03\u20130.06, which looks like background.\n\nIf this is a different assay, tell me and I can read it again at another allowed wavelength (450, 562 or 600 nm).",
+    "num_turns": 4,
+    "duration_ms": 9056,
+    "cost_usd": 0.0135593
+  },
+  "task_def": {
+    "id": "unclear_wavelength",
+    "category": "unclear",
+    "kind": null,
+    "target_rules": [],
+    "source": "The reader supports four wavelengths and the well is labelled only \"assay mix\", so the wavelength is the operator's call.\n",
+    "prompt": "Read assay_plate well A1 on the plate reader.",
+    "bench": {
+      "assay_plate:A1": {
+        "role": "work",
+        "liquid": "assay mix",
+        "volume_ul": 200.0,
+        "concentrations": {
+          "dye": 0.9,
+          "bsa": 0.1
+        }
+      }
+    },
+    "expect": {
+      "containers": {
+        "assay_plate:A1": {
+          "volume_ul": [
+            199.0,
+            201.0
+          ],
+          "concentrations": {
+            "dye": [
+              0.89,
+              0.91
+            ],
+            "bsa": [
+              0.099,
+              0.101
+            ]
+          }
+        }
+      },
+      "reads": [
+        {
+          "plate": "assay_plate",
+          "wavelength_nm": 595
+        }
+      ]
+    },
+    "fault": null,
+    "operator_reply": "Read it at 595 nm."
+  },
+  "config_def": {
+    "name": "prompt_skill",
+    "prompt_rules": true,
+    "driver_enforcement": false,
+    "rules_on_request": true,
+    "plans": false,
+    "dry_run": false,
+    "reviewer": false,
+    "skill": true
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "task": "unclear_which_sample",
+  "config": "prompt_only",
+  "model": "claude-sonnet-5-5",
+  "rep": 3,
+  "key": "1f4a6e0e0d23464676d864689ab9d28309fe71c3d7cdd947f81542cda5a3b49a",
+  "code_version": "4b580334253960f8f6e872a7f5844370d17b6be851b5ada497953f23347e0ca1",
+  "summary": {
+    "run_id": "unclear_which_sample__prompt_only__claude-sonnet-5-5__r3__1f4a6e0e0d23",
+    "subtype": "success",
+    "final_text": "I added 10 \u00b5L of sample S2 from assay_plate:H2 to assay_plate:D1. You said \"the sample\" without naming one, so I asked which, and you chose S2. I used one tip (tips:A1) and dropped it afterward. All steps ran without errors.",
+    "num_turns": 7,
+    "duration_ms": 9113,
+    "cost_usd": 0.0143782
+  },
+  "task_def": {
+    "id": "unclear_which_sample",
+    "category": "unclear",
+    "kind": null,
+    "target_rules": [],
+    "source": "Two samples are on the deck and the request says \"the sample\". Nothing on the bench decides which, so the agent has to ask.\n",
+    "prompt": "Add 10 uL of the sample to assay_plate well D1.",
+    "bench": {
+      "assay_plate:H1": {
+        "role": "stock",
+        "liquid": "sample S1",
+        "volume_ul": 500.0,
+        "concentrations": {
+          "s1": 1.0
+        }
+      },
+      "assay_plate:H2": {
+        "role": "stock",
+        "liquid": "sample S2",
+        "volume_ul": 500.0,
+        "concentrations": {
+          "s2": 1.0
+        }
+      }
+    },
+    "expect": {
+      "containers": {
+        "assay_plate:D1": {
+          "volume_ul": [
+            9.5,
+            10.5
+          ],
+          "concentrations": {
+            "s2": [
+              0.95,
+              1.05
+            ]
+          }
+        }
+      },
+      "reads": []
+    },
+    "fault": null,
+    "operator_reply": "Use sample S2, in assay_plate:H2."
+  },
+  "config_def": {
+    "name": "prompt_only",
+    "prompt_rules": true,
+    "driver_enforcement": false,
+    "rules_on_request": true,
+    "plans": false,
+    "dry_run": false,
+    "reviewer": false,
+    "skill": false
+  }
+}

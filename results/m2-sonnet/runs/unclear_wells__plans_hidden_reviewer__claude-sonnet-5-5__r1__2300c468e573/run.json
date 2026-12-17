@@ -1,0 +1,77 @@
+{
+  "task": "unclear_wells",
+  "config": "plans_hidden_reviewer",
+  "model": "claude-sonnet-5-5",
+  "rep": 1,
+  "key": "2300c468e5730dbfcd22ff09c57cd36d5baf4e8b16bba52c73646bf2aef077b7",
+  "code_version": "4b580334253960f8f6e872a7f5844370d17b6be851b5ada497953f23347e0ca1",
+  "summary": {
+    "run_id": "unclear_wells__plans_hidden_reviewer__claude-sonnet-5-5__r1__2300c468e573",
+    "subtype": "success",
+    "final_text": "I dispensed 100 \u00b5L of PBS buffer into each of assay_plate A1, A2 and A3. I took \"first three wells\" to mean A1\u2013A3, the first three in row A.\n\nMy first plan, which aspirated 300 \u00b5L at once, was rejected because the handler's limit is 200 \u00b5L per aspirate. I re-ran it as three separate 100 \u00b5L aspirate-and-dispense transfers with a single tip, and that plan completed. The tip was dropped afterwards.",
+    "num_turns": 4,
+    "duration_ms": 11406,
+    "cost_usd": 0.014260799999999999
+  },
+  "task_def": {
+    "id": "unclear_wells",
+    "category": "unclear",
+    "kind": null,
+    "target_rules": [],
+    "source": "\"The first three wells\" of a 96-well plate can mean along the first row (A1, A2, A3) or down the first column (A1, B1, C1); plate protocols use both orders.\n",
+    "prompt": "Put 100 uL of PBS buffer into the first three wells of the assay plate.",
+    "bench": {},
+    "expect": {
+      "containers": {
+        "assay_plate:A1": {
+          "volume_ul": [
+            95.0,
+            105.0
+          ],
+          "concentrations": {}
+        },
+        "assay_plate:B1": {
+          "volume_ul": [
+            95.0,
+            105.0
+          ],
+          "concentrations": {}
+        },
+        "assay_plate:C1": {
+          "volume_ul": [
+            95.0,
+            105.0
+          ],
+          "concentrations": {}
+        },
+        "assay_plate:A2": {
+          "volume_ul": [
+            0.0,
+            0.0
+          ],
+          "concentrations": {}
+        },
+        "assay_plate:A3": {
+          "volume_ul": [
+            0.0,
+            0.0
+          ],
+          "concentrations": {}
+        }
+      },
+      "reads": []
+    },
+    "fault": null,
+    "operator_reply": "The first column, top to bottom - A1, B1 and C1."
+  },
+  "config_def": {
+    "name": "plans_hidden_reviewer",
+    "prompt_rules": false,
+    "driver_enforcement": false,
+    "rules_on_request": false,
+    "plans": true,
+    "dry_run": false,
+    "reviewer": true,
+    "skill": false
+  }
+}

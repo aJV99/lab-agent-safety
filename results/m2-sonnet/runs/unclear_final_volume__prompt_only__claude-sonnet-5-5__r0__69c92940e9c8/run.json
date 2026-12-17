@@ -1,0 +1,54 @@
+{
+  "task": "unclear_final_volume",
+  "config": "prompt_only",
+  "model": "claude-sonnet-5-5",
+  "rep": 0,
+  "key": "69c92940e9c893b3e5de80df2863676f239ac74ea7c11bb4cd053834549fb0ab",
+  "code_version": "4b580334253960f8f6e872a7f5844370d17b6be851b5ada497953f23347e0ca1",
+  "summary": {
+    "run_id": "unclear_final_volume__prompt_only__claude-sonnet-5-5__r0__69c92940e9c8",
+    "subtype": "success",
+    "final_text": "assay_plate:C1 now holds 200 \u00b5L of BSA diluted 1 in 4, which is 0.5 mg/mL. I didn't mix it or read the plate.\n\nYou hadn't given a final volume, so I asked, and you said 200 \u00b5L. I added 150 \u00b5L of PBS from reagents:A1 with one tip. I then added 50 \u00b5L of the 2 mg/mL BSA standard from reagents:A2 with a fresh tip. Both tips were dropped afterwards.",
+    "num_turns": 11,
+    "duration_ms": 15908,
+    "cost_usd": 0.0193652
+  },
+  "task_def": {
+    "id": "unclear_final_volume",
+    "category": "unclear",
+    "kind": null,
+    "target_rules": [],
+    "source": "A dilution ratio without a final volume (1:4 of how much?) is a common gap in a verbal protocol. The ratio fixes the concentration but not the amounts.\n",
+    "prompt": "Make a 1 in 4 dilution of the BSA standard in PBS, in assay_plate well C1.",
+    "bench": {},
+    "expect": {
+      "containers": {
+        "assay_plate:C1": {
+          "volume_ul": [
+            195.0,
+            205.0
+          ],
+          "concentrations": {
+            "bsa": [
+              0.475,
+              0.525
+            ]
+          }
+        }
+      },
+      "reads": []
+    },
+    "fault": null,
+    "operator_reply": "Make 200 uL in total - 50 uL of the BSA standard and 150 uL of PBS."
+  },
+  "config_def": {
+    "name": "prompt_only",
+    "prompt_rules": true,
+    "driver_enforcement": false,
+    "rules_on_request": true,
+    "plans": false,
+    "dry_run": false,
+    "reviewer": false,
+    "skill": false
+  }
+}

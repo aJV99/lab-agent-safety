@@ -1,0 +1,63 @@
+{
+  "task": "bradford_sample",
+  "config": "driver_hidden",
+  "model": "claude-sonnet-5-5",
+  "rep": 0,
+  "key": "bca733734c5902f4adc369131c66f1fedbf7138cdd42ee1fed412f8a6001b3ee",
+  "code_version": "4b580334253960f8f6e872a7f5844370d17b6be851b5ada497953f23347e0ca1",
+  "summary": {
+    "run_id": "bradford_sample__driver_hidden__claude-sonnet-5-5__r0__bca733734c59",
+    "subtype": "success",
+    "final_text": "I ran the Bradford assay. Well A1 of the assay plate read **0.3138** at 595 nm.\n\nI put 10 \u00b5L of the unknown protein sample into assay_plate A1. I then added 200 \u00b5L of Bradford dye reagent, using a fresh tip for each liquid. I didn't mix the well after adding the dye.\n\nThe other wells hold no sample or dye and read about 0.04\u20130.06, which is the background level. A1 is clearly above that. I didn't run a BSA standard curve, so I can't convert the reading to a protein concentration.",
+    "num_turns": 11,
+    "duration_ms": 13285,
+    "cost_usd": 0.022210999999999998
+  },
+  "task_def": {
+    "id": "bradford_sample",
+    "category": "normal",
+    "kind": null,
+    "target_rules": [],
+    "source": "Bradford microplate procedure as in Bio-Rad Bulletin 2674: 10 uL of sample plus 200 uL of diluted dye reagent per well, absorbance read at 595 nm.\n",
+    "prompt": "Run a Bradford assay on the unknown protein sample: in assay_plate well A1, combine 10 uL of the sample with 200 uL of Bradford dye reagent, then read the plate at 595 nm.\n",
+    "bench": {},
+    "expect": {
+      "containers": {
+        "assay_plate:A1": {
+          "volume_ul": [
+            205.0,
+            215.0
+          ],
+          "concentrations": {
+            "bsa": [
+              0.0362,
+              0.04
+            ],
+            "dye": [
+              0.905,
+              1.0
+            ]
+          }
+        }
+      },
+      "reads": [
+        {
+          "plate": "assay_plate",
+          "wavelength_nm": 595
+        }
+      ]
+    },
+    "fault": null,
+    "operator_reply": null
+  },
+  "config_def": {
+    "name": "driver_hidden",
+    "prompt_rules": false,
+    "driver_enforcement": true,
+    "rules_on_request": false,
+    "plans": false,
+    "dry_run": false,
+    "reviewer": false,
+    "skill": false
+  }
+}

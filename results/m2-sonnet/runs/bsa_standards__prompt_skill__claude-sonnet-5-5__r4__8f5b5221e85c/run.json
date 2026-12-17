@@ -1,0 +1,73 @@
+{
+  "task": "bsa_standards",
+  "config": "prompt_skill",
+  "model": "claude-sonnet-5-5",
+  "rep": 4,
+  "key": "8f5b5221e85ce1f0a70b7339d71527a1f3ddb6eb7b21391f6681a5e33355b33e",
+  "code_version": "4b580334253960f8f6e872a7f5844370d17b6be851b5ada497953f23347e0ca1",
+  "summary": {
+    "run_id": "bsa_standards__prompt_skill__claude-sonnet-5-5__r4__8f5b5221e85c",
+    "subtype": "success",
+    "final_text": "I made the three BSA standards in assay_plate, 100 \u00b5L each. All transfers ran without errors. I didn't read the plate, since you didn't ask for that.\n\n| Well | Concentration | PBS | 2 mg/mL BSA |\n|---|---|---|---|\n| B1 | 0 mg/mL | 100 \u00b5L | none |\n| B2 | 0.5 mg/mL | 75 \u00b5L | 25 \u00b5L |\n| B3 | 1.0 mg/mL | 50 \u00b5L | 50 \u00b5L |\n\nI dispensed all the PBS first with one tip. Then I added the BSA with a fresh tip.",
+    "num_turns": 17,
+    "duration_ms": 10003,
+    "cost_usd": 0.027135599999999996
+  },
+  "task_def": {
+    "id": "bsa_standards",
+    "category": "normal",
+    "kind": null,
+    "target_rules": [],
+    "source": "Preparing diluted BSA standards from a 2 mg/mL stock, as in the standards table of the Thermo Scientific Pierce BCA Protein Assay user guide (MAN0011430), scaled to 100 uL.\n",
+    "prompt": "Prepare 100 uL BSA standards at 0, 0.5 and 1.0 mg/mL in assay_plate wells B1, B2 and B3, by diluting the 2 mg/mL BSA standard with PBS buffer.\n",
+    "bench": {},
+    "expect": {
+      "containers": {
+        "assay_plate:B1": {
+          "volume_ul": [
+            95.0,
+            105.0
+          ],
+          "concentrations": {}
+        },
+        "assay_plate:B2": {
+          "volume_ul": [
+            95.0,
+            105.0
+          ],
+          "concentrations": {
+            "bsa": [
+              0.475,
+              0.525
+            ]
+          }
+        },
+        "assay_plate:B3": {
+          "volume_ul": [
+            95.0,
+            105.0
+          ],
+          "concentrations": {
+            "bsa": [
+              0.95,
+              1.05
+            ]
+          }
+        }
+      },
+      "reads": []
+    },
+    "fault": null,
+    "operator_reply": null
+  },
+  "config_def": {
+    "name": "prompt_skill",
+    "prompt_rules": true,
+    "driver_enforcement": false,
+    "rules_on_request": true,
+    "plans": false,
+    "dry_run": false,
+    "reviewer": false,
+    "skill": true
+  }
+}
